@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 
 import { cn } from "@/utilities/class";
 
+import { SpreadsheetCellLink } from "../cell_link";
 import { columnLabel } from "../../utilities/column_label";
 import { cellAppearance } from "../../utilities/cell_appearance";
 import type { SpreadsheetGridView } from "../../types";
@@ -62,7 +63,13 @@ export const SpreadsheetGridCell = ({
         outlineOffset: -2,
       }}
     >
-      <span className="min-w-0 w-full">{cell?.text}</span>
+      <span className="min-w-0 w-full">
+        {cell?.hyperlink ? (
+          <SpreadsheetCellLink cell={cell} sheet={sheet} />
+        ) : (
+          cell?.text
+        )}
+      </span>
       {cell?.missingResult && <span className="sr-only">{note}</span>}
     </div>
   );

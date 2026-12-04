@@ -1,25 +1,14 @@
 import type { Ref } from "react";
+import type { SpreadsheetAdvancedLabels } from "../constants/advanced";
+import type {
+  SpreadsheetCollaboration,
+  SpreadsheetPeer,
+} from "./collaboration";
 
 import type { FileXlsxPreviewViewerLabels, SpreadsheetMerge } from ".";
 
-export interface SpreadsheetCellFormat {
-  fontName?: string;
-  fontSize?: number;
-  bold?: boolean;
-  italic?: boolean;
-  underline?: boolean;
-  strike?: boolean;
-  color?: string;
-  fill?: string;
-  horizontal?: "left" | "center" | "right" | "justify";
-  vertical?: "top" | "middle" | "bottom";
-  wrap?: boolean;
-  indent?: number;
-  numberFormat?: string;
-  border?:
-    "none" | "thin" | "medium" | "thick" | "dotted" | "dashed" | "double";
-  borderColor?: string;
-}
+export type { CellFormat as SpreadsheetCellFormat } from "../engine/domain/types.js";
+import type { CellFormat as SpreadsheetCellFormat } from "../engine/domain/types.js";
 
 export type SpreadsheetEdit =
   | { kind: "cell"; sheet: string; row: number; column: number; input: string }
@@ -50,6 +39,8 @@ export interface SpreadsheetEditorHandle {
   save: () => Promise<Uint8Array<ArrayBuffer>>;
   getRevision: () => number | null;
   focus: () => void;
+  flush?: () => Promise<void>;
+  saveRecovery?: () => Promise<Uint8Array<ArrayBuffer>>;
 }
 
 export interface SpreadsheetEditorLabels extends FileXlsxPreviewViewerLabels {
@@ -99,10 +90,15 @@ export interface SpreadsheetEditorLabels extends FileXlsxPreviewViewerLabels {
 
 export interface FileXlsxDocumentEditorProps {
   file: File;
+  readOnly?: boolean;
+  collaboration?: SpreadsheetCollaboration;
+  peers?: SpreadsheetPeer[];
+  advancedLabels?: Partial<SpreadsheetAdvancedLabels>;
   className?: string;
   labels?: Partial<SpreadsheetEditorLabels>;
   currencyFormat?: string;
   ref?: Ref<SpreadsheetEditorHandle>;
+  onDownload?: () => void | Promise<void>;
   onReady?: (ready: boolean) => void;
   onChange?: (revision: number) => void;
   onError?: (error: Error) => void;

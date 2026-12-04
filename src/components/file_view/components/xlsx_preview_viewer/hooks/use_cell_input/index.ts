@@ -14,13 +14,15 @@ export const useCellInput = (
   const commit = (movement?: "next" | "down") => {
     if (finished.current) return true;
     if (
-      !editing.controller.apply({
-        kind: "cell",
-        sheet,
-        row: editing.row,
-        column: editing.column,
-        input: valueRef.current,
-      })
+      !(editing.draft
+        ? editing.draft.commit(valueRef.current)
+        : editing.controller.apply({
+            kind: "cell",
+            sheet,
+            row: editing.row,
+            column: editing.column,
+            input: valueRef.current,
+          }))
     )
       return false;
     finished.current = true;

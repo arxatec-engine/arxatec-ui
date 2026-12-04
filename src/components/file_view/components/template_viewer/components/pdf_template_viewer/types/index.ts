@@ -25,6 +25,7 @@ export interface Props {
   onChangeShapeAnnotation: (next: TemplateAnnotation) => void;
   onShapeDrawToolChange: (tool: ShapeDrawTool | null) => void;
   onDocumentPagesLoaded?: (numPages: number) => void;
+  scrollArea?: boolean;
   scrollContainerRef?: RefObject<HTMLDivElement | null>;
   onPageViewportAtScaleOne?: (width: number, height: number) => void;
   onLoadingChange?: FileViewLoadingChangeHandler;

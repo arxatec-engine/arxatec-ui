@@ -17,7 +17,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function EditableWorkbook() {
+function EditableWorkbook({
+  advanced = false,
+  readOnly = false,
+}: {
+  advanced?: boolean;
+  readOnly?: boolean;
+}) {
   const editorRef = useRef<SpreadsheetEditorHandle>(null);
   const [file, setFile] = useState<File>();
   const [revision, setRevision] = useState(0);
@@ -26,7 +32,10 @@ function EditableWorkbook() {
   const [notice, setNotice] = useState("");
   useEffect(() => {
     const controller = new AbortController();
-    void fetch(new URL("./fixtures/budget.xlsx", import.meta.url), {
+    const source = advanced
+      ? new URL("./fixtures/advanced.xlsx", import.meta.url)
+      : new URL("./fixtures/budget.xlsx", import.meta.url);
+    void fetch(source, {
       signal: controller.signal,
     })
       .then((response) => response.blob())
@@ -35,7 +44,7 @@ function EditableWorkbook() {
           setFile(new File([blob], "Presupuesto.xlsx"));
       });
     return () => controller.abort();
-  }, []);
+  }, [advanced]);
   const save = async () => {
     if (!editorRef.current) return;
     setSaving(true);
@@ -53,7 +62,7 @@ function EditableWorkbook() {
     <div className="flex h-screen flex-col bg-background text-foreground">
       <div className="flex shrink-0 items-center gap-3 border-b p-2">
         <Button
-          disabled={!ready || !revision || saving}
+          disabled={readOnly || !ready || !revision || saving}
           onClick={() => void save()}
         >
           Guardar en memoria
@@ -64,6 +73,7 @@ function EditableWorkbook() {
         <FileXlsxDocumentEditor
           ref={editorRef}
           file={file}
+          readOnly={readOnly}
           onReady={setReady}
           onChange={setRevision}
         />
@@ -73,6 +83,12 @@ function EditableWorkbook() {
 }
 
 export const BasicWorkbook: Story = { render: () => <EditableWorkbook /> };
+export const AdvancedWorkbook: Story = {
+  render: () => <EditableWorkbook advanced />,
+};
+export const AdvancedReadOnly: Story = {
+  render: () => <EditableWorkbook advanced readOnly />,
+};
 export const UnsupportedWorkbook: Story = {
   args: { file: new File(["invalid"], "Libro.xlsx") },
 };

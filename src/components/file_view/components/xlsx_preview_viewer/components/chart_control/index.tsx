@@ -1,0 +1,71 @@
+import { useState } from "react";
+import { ChartNoAxesCombined } from "lucide-react";
+import { Button } from "@/components/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/dialog";
+import { useSpreadsheetAdvanced } from "../../contexts/advanced";
+import type { SpreadsheetSelection, SpreadsheetSheet } from "../../types";
+import type { WorkbookChart } from "../../engine/domain/types.js";
+import { SpreadsheetChartForm } from "../chart_form";
+
+interface Props {
+  sheet: SpreadsheetSheet;
+  selection: SpreadsheetSelection | null;
+  chart?: WorkbookChart;
+  onClose?: () => void;
+}
+
+export const SpreadsheetChartControl = ({
+  sheet,
+  selection,
+  chart,
+  onClose,
+}: Props) => {
+  const editor = useSpreadsheetAdvanced();
+  const [open, setOpen] = useState(Boolean(chart));
+  if (!editor || editor.readOnly) return null;
+  const close = () => {
+    setOpen(false);
+    onClose?.();
+  };
+  return (
+    <>
+      {!chart && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-8"
+          disabled={!selection}
+          aria-label={editor.labels.chart}
+          onClick={() => setOpen(true)}
+        >
+          <ChartNoAxesCombined className="size-4" />
+        </Button>
+      )}
+      <Dialog
+        open={open}
+        onOpenChange={(value) => {
+          if (!value) close();
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{editor.labels.chart}</DialogTitle>
+          </DialogHeader>
+          {open && (
+            <SpreadsheetChartForm
+              sheet={sheet}
+              selection={selection}
+              chart={chart}
+              onClose={close}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};

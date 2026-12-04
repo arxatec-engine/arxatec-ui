@@ -25,6 +25,9 @@
 @import "../components/emoji_picker/styles.css";
 
 @source ".";
+@source not "./assets";
+@source not "./**/*.worker.js";
+@source not "./**/*.js.map";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));

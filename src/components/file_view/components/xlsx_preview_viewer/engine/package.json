@@ -1,0 +1,52 @@
+{
+  "name": "@arxatec/xlsx-core",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Portable Arxatec workbook operations and XLSX materialization.",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./commands": {
+      "import": {
+        "types": "./dist/esm/domain/validation.d.ts",
+        "default": "./dist/esm/domain/validation.js"
+      },
+      "require": {
+        "types": "./dist/cjs/domain/validation.d.ts",
+        "default": "./dist/cjs/domain/validation.js"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "exceljs": "4.4.0",
+    "jszip": "3.10.1",
+    "@xmldom/xmldom": "0.9.12",
+    "ssf": "0.11.2",
+    "zod": "3.25.76",
+    "@univerjs/core": "1.6.2",
+    "@univerjs/engine-render": "1.6.2",
+    "@univerjs/engine-formula": "1.6.2",
+    "@univerjs/docs": "1.6.2",
+    "@univerjs/sheets": "1.6.2",
+    "@univerjs/sheets-formula": "1.6.2",
+    "@univerjs/sheets-numfmt": "1.6.2",
+    "rxjs": "7.8.2"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

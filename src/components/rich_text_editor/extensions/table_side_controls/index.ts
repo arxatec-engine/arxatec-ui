@@ -7,7 +7,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { TableCellMenu } from "./table_cell_menu";
 
 const TABLE_SIDE_CONTROLS_PLUGIN_KEY = new PluginKey<number | null>(
-  "tableSideControls"
+  "tableSideControls",
 );
 const BUTTON_OFFSET_PX = 4;
 const HIDE_DELAY_MS = 500;
@@ -97,7 +97,7 @@ export const TableSideControls = Extension.create({
           rowButton.className = "table-side-controls-add-row";
           rowButton.setAttribute(
             "aria-label",
-            "Agregar fila debajo de la tabla"
+            "Agregar fila debajo de la tabla",
           );
           rowButton.textContent = "+";
 
@@ -106,7 +106,7 @@ export const TableSideControls = Extension.create({
           columnButton.className = "table-side-controls-add-column";
           columnButton.setAttribute(
             "aria-label",
-            "Agregar columna al final de la tabla"
+            "Agregar columna al final de la tabla",
           );
           columnButton.textContent = "+";
 
@@ -132,7 +132,7 @@ export const TableSideControls = Extension.create({
           let currentColumnTable: HTMLTableElement | null = null;
           let currentRow: HTMLTableRowElement | null = null;
           let currentColumnCell: HTMLTableCellElement | null = null;
-          let hideTimeout: ReturnType<typeof window.setTimeout> | null = null;
+          let hideTimeout: number | null = null;
           let renderCellMenu = () => {};
 
           const cancelScheduledHide = () => {
@@ -190,7 +190,7 @@ export const TableSideControls = Extension.create({
 
           const showRowButton = (
             table: HTMLTableElement,
-            row: HTMLTableRowElement
+            row: HTMLTableRowElement,
           ) => {
             const tableRect = table.getBoundingClientRect();
             const rowRect = row.getBoundingClientRect();
@@ -203,7 +203,7 @@ export const TableSideControls = Extension.create({
             rowButton.style.display = "flex";
             rowButton.style.left = `${Math.round(tableRect.left)}px`;
             rowButton.style.top = `${Math.round(
-              rowRect.bottom + BUTTON_OFFSET_PX
+              rowRect.bottom + BUTTON_OFFSET_PX,
             )}px`;
             rowButton.style.width = `${Math.round(tableRect.width)}px`;
 
@@ -214,7 +214,7 @@ export const TableSideControls = Extension.create({
 
           const showColumnButton = (
             table: HTMLTableElement,
-            cell: HTMLTableCellElement
+            cell: HTMLTableCellElement,
           ) => {
             const tableRect = table.getBoundingClientRect();
 
@@ -225,7 +225,7 @@ export const TableSideControls = Extension.create({
 
             columnButton.style.display = "flex";
             columnButton.style.left = `${Math.round(
-              tableRect.right + BUTTON_OFFSET_PX
+              tableRect.right + BUTTON_OFFSET_PX,
             )}px`;
             columnButton.style.top = `${Math.round(tableRect.top)}px`;
             columnButton.style.height = `${Math.round(tableRect.height)}px`;
@@ -240,7 +240,7 @@ export const TableSideControls = Extension.create({
             const isDropdownMenuElement =
               !!element &&
               !!element.closest(
-                "[data-slot='dropdown-menu-content'], [data-slot='dropdown-menu-sub-content']"
+                "[data-slot='dropdown-menu-content'], [data-slot='dropdown-menu-sub-content']",
               );
 
             return (
@@ -256,7 +256,7 @@ export const TableSideControls = Extension.create({
           const isPointInsideRect = (
             event: MouseEvent,
             rect: DOMRect,
-            padding = 0
+            padding = 0,
           ) => {
             return (
               event.clientX >= rect.left - padding &&
@@ -456,7 +456,7 @@ export const TableSideControls = Extension.create({
 
             cellMenu.style.left = `${Math.round(cellRect.right - 6)}px`;
             cellMenu.style.top = `${Math.round(
-              cellRect.top + cellRect.height / 2 + 12
+              cellRect.top + cellRect.height / 2 + 12,
             )}px`;
           };
 
@@ -474,7 +474,7 @@ export const TableSideControls = Extension.create({
 
           const applyCellAttribute = (
             name: "color" | "backgroundColor",
-            value: string | null
+            value: string | null,
           ) => {
             editor.chain().focus().setCellAttribute(name, value).run();
             showCellMenu();
@@ -495,7 +495,7 @@ export const TableSideControls = Extension.create({
             const tr = view.state.tr.replaceWith(
               cellPos + 1,
               cellPos + cell.nodeSize - 1,
-              paragraph
+              paragraph,
             );
 
             view.dispatch(tr);
@@ -537,10 +537,10 @@ export const TableSideControls = Extension.create({
 
             cellButton.style.display = "flex";
             cellButton.style.left = `${Math.round(
-              cellRect.right - CELL_ACTION_BUTTON_WIDTH_PX / 2
+              cellRect.right - CELL_ACTION_BUTTON_WIDTH_PX / 2,
             )}px`;
             cellButton.style.top = `${Math.round(
-              cellRect.top + cellRect.height / 2
+              cellRect.top + cellRect.height / 2,
             )}px`;
             isCellButtonVisible = true;
 
@@ -672,7 +672,7 @@ export const TableSideControls = Extension.create({
                   applyCellAttribute("backgroundColor", color);
                 },
                 onClearContents: clearCellContent,
-              })
+              }),
             );
           };
 
@@ -684,7 +684,7 @@ export const TableSideControls = Extension.create({
             columnButton,
             cellButton,
             multiCellOverlay,
-            cellMenu
+            cellMenu,
           );
           rowButton.style.display = "none";
           columnButton.style.display = "none";
@@ -763,7 +763,7 @@ export const TableSideControls = Extension.create({
               rowButton.removeEventListener("click", handleRowButtonClick);
               columnButton.removeEventListener(
                 "click",
-                handleColumnButtonClick
+                handleColumnButtonClick,
               );
               window.removeEventListener("scroll", handleWindowScroll, true);
               window.removeEventListener("resize", handleWindowResize);

@@ -1,0 +1,107 @@
+# Arxatec XLSX core
+
+Private, portable workbook engine shared by the browser worker and Lawyer Service.
+The source of truth is this directory in arxatec-ui; Service consumes its reviewed
+vendor tarball, not a second implementation. Build with `pnpm xlsx:build` from
+the library root and pack this directory. The package exposes ESM and CommonJS
+with declarations; production dependencies are declared in its own manifest.
+Node 22.12 or newer is required; Service and CI use Node 24.
+
+## Contract
+
+```ts
+import { openSpreadsheet } from "@arxatec/xlsx-core";
+
+const engine = await openSpreadsheet(bytes);
+try {
+  const sheet = engine.sheets[0];
+  const operation = engine.prepareOperation({
+    kind: "cell",
+    address: engine.address(sheet.id, 1, 1),
+    input: "=SUM(C2:C4)",
+  });
+  engine.apply({ id: crypto.randomUUID(), operations: [operation] });
+  await engine.calculate();
+  const saved = await engine.export();
+} finally {
+  engine.destroy();
+}
+```
+
+`prepareOperation` captures identities and formula references at the time an
+intent is created. Keep that operation unchanged through retries and remote
+structural changes. Cells use stable sheet, row and column IDs; ranges carry
+endpoint anchors, paste carries each destination ID, pivots carry field IDs and
+sort carries its column ID. A deleted target rejects the transaction.
+`apply` is atomic, validates aggregate work and deduplicates transaction IDs.
+Reusing an ID with different content fails. Calculation is explicit and separate
+from mutation so Service's interactive lane can validate without recalculating.
+
+`captureView()` returns a complete projection after structural changes and cell
+patches otherwise. This projection cannot replace the native workbook. `snapshot`
+and `restoreSpreadsheet` replay the source and accepted transactions; native
+exports also carry identity metadata. An application that removes this custom
+metadata can still reopen the standard OOXML objects with newly assigned IDs.
+
+`confirm` replaces a local transaction's calculation context with the canonical
+server context. Replay uses the accepted timestamp, seed and UTC time zone for
+supported volatile functions. `export({ calculate: false })` is a recovery copy:
+it keeps the last successful pivot report/cache if current source growth would
+overwrite another cell. It does not claim that pending calculation succeeded.
+
+## Implementation and supported scope
+
+| Directory | Responsibility |
+| --- | --- |
+| `domain` | Portable types, validation, resource budgets and protocol |
+| `workbook` | Identity, transactional journal, workbook state and view patches |
+| `commands` | Cell, sheet, axis, object and range intent operations |
+| `formulas` | Formula reference transformations and headless Univer runtime |
+| `charts` | Six supported native chart types and their source caches |
+| `pivots` | Aggregation, output ownership, native caches and recovery reports |
+| `package` | Bounded ZIP/XML import, native OOXML objects and preserved parts |
+
+ExcelJS owns the workbook representation, Univer provides formula calculation,
+and the Arxatec layer owns stable commands, replay, browser views and native
+chart/pivot serialization. The engine imports no React, HTTP client or user
+authentication. Some dependencies have optional React peers transitively.
+
+Supported native charts are column, bar, line, pie, area and scatter with
+contiguous rectangular sources. Pivots support row/column groups, multiple
+sum/count/average/min/max measures and value-list filters. PNG/JPEG images,
+hyperlinks, named references, hidden sheets, basic formatting, safe merges,
+sort, dimensions and sheet creation/duplication/reordering are supported.
+Data connections and query tables remain opaque and are not refreshed. Native
+structured tables are rejected before editing because their criteria and structural
+references cannot yet be preserved; this does not reject supported pivot tables.
+
+The owned `NativeWorkbook` adapter includes empty row visibility, outline and style
+metadata in the workbook model without adding height or cells. Journal rollback,
+duplication and export consume that same model. It wraps only the instances the
+engine creates and leaves ExcelJS prototypes unchanged. Export uses its own workbook
+snapshot before awaiting ZIP work so concurrent edits cannot change its native caches.
+
+Unsupported protection, macros, embedded objects, VML, slicers/timelines,
+advanced pivot filters/grouping, native structured tables, unsupported chart layouts and native autofilter
+criteria reject editing. Empty autofilter ranges and frozen view metadata are
+preserved, including structural shifts. Browser filtering and frozen-pane
+rendering are not implemented by the grid. This is not full Microsoft Excel
+feature or visual compatibility.
+
+## Bounds and verification
+
+The core bounds input to 20 MiB, ZIP expansion to 64 MiB, each part to 8 MiB and
+2,000 entries. A workbook has at most 50 sheets, 20,000 rows, 512 columns and
+100,000 initialized cells including styled empty cells. Transactions have at most
+1,000 operations and an aggregate 100,000-cell budget. Pivot source rectangles
+share another 100,000-cell budget. Each object category has at most 100 objects;
+each PNG/JPEG is at most 5 MiB, 16 million pixels and 16,384 pixels per side.
+Displayed object dimensions are bounded separately. Service can apply stricter
+upload and extraction limits before this engine runs.
+
+The UI runs `engine/test/{workbook,roundtrip,convergence}.test.ts` and
+`worker/session.test.ts` in JSDOM and Node. They check atomic rollback,
+idempotence, structural intent, formula replay, native relationships and pivot
+recovery. Platform's synthetic core/LibreOffice fixtures independently inspect
+ZIP CRCs, native objects and recalculated caches. Those checks do not certify
+universal Excel fidelity or production throughput.

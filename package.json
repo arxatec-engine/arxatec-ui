@@ -1,7 +1,7 @@
 {
   "name": "arxatec-ui",
-  "version": "1.1.0",
-  "description": "React component library for building Arxatec product UIs—built on established ecosystem libraries for a consistent, efficient workflow. More at https://arxatec.net.",
+  "version": "1.2.0",
+  "description": "React component library for building Arxatec product UIs\u2014built on established ecosystem libraries for a consistent, efficient workflow. More at https://arxatec.net.",
   "license": "MIT",
   "type": "module",
   "keywords": [
@@ -171,7 +171,8 @@
     "build-storybook": "storybook build",
     "storybook:preview": "npm run build-storybook && serve storybook-static -s -l 6006",
     "storybook:serve-static": "serve storybook-static -s -l 6006",
-    "test:components": "vitest run --config vitest.components.config.ts"
+    "test:components": "vitest run --config vitest.components.config.ts",
+    "xlsx:build": "node scripts/build-xlsx-core.mjs"
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5.0.0",
@@ -313,6 +314,17 @@
     "vite": "^8.0.1",
     "vite-plugin-dts": "^4.5.4",
     "vitest": "^4.1.2",
-    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "@univerjs/core": "1.6.2",
+    "@univerjs/engine-render": "1.6.2",
+    "@univerjs/engine-formula": "1.6.2",
+    "@univerjs/docs": "1.6.2",
+    "@univerjs/sheets": "1.6.2",
+    "@univerjs/sheets-formula": "1.6.2",
+    "@univerjs/sheets-numfmt": "1.6.2",
+    "rxjs": "7.8.2",
+    "@xmldom/xmldom": "0.9.12",
+    "jszip": "3.10.1",
+    "zod": "3.25.76"
   }
 }

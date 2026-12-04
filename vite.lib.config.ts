@@ -39,6 +39,8 @@ export default defineConfig({
         "**/*.stories.*",
         "**/*.test.*",
         "**/__tests__/**",
+        "**/engine/test/**",
+        "**/engine/dist/**",
         "**/main.tsx",
         "**/pages/**",
         "**/vite.config.ts",

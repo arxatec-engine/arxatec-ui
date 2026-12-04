@@ -7,6 +7,8 @@ import type { SpreadsheetGridProps } from "../../types";
 import { SpreadsheetGridHeader } from "../grid_header";
 import { SpreadsheetGridRow } from "../grid_row";
 import { SpreadsheetGridSelection } from "../grid_selection";
+import { SpreadsheetObjectLayer } from "../object_layer";
+import { SpreadsheetPresenceLayer } from "../presence_layer";
 import { SpreadsheetEditingCell } from "../editing_cell";
 
 export const SpreadsheetGrid = ({
@@ -103,6 +105,8 @@ export const SpreadsheetGrid = ({
           onHandlePointerDown={onHandlePointerDown}
         />
         <SpreadsheetEditingCell grid={grid} />
+        <SpreadsheetObjectLayer sheet={sheet} layout={layout} scale={scale} />
+        <SpreadsheetPresenceLayer grid={grid} />
       </div>
       <ScrollBar orientation="horizontal" />
     </ScrollArea>

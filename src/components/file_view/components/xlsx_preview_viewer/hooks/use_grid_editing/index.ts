@@ -1,3 +1,4 @@
+import type { SpreadsheetCellDraft } from "../../types/interaction";
 import { useState } from "react";
 import type { ClipboardEvent, KeyboardEvent, MouseEvent } from "react";
 
@@ -19,7 +20,11 @@ export const useGridEditing = (
 ) => {
   const controller = useSpreadsheetEditing();
   const [active, setActive] = useState<
-    SpreadsheetPosition & { input: string; original: string }
+    SpreadsheetPosition & {
+      input: string;
+      original: string;
+      draft?: SpreadsheetCellDraft;
+    }
   >();
   const start = (row: number, column: number, input?: string) => {
     if (!controller) return;
@@ -37,7 +42,18 @@ export const useGridEditing = (
     const original = spreadsheetInput(
       sheet.cells[`${position.row}:${position.column}`],
     );
-    setActive({ ...position, input: input ?? original, original });
+    const draft = controller.beginCell?.(
+      sheet.name,
+      position.row,
+      position.column,
+    );
+    if (controller.beginCell && !draft) return;
+    setActive({
+      ...position,
+      draft: draft ?? undefined,
+      input: input ?? original,
+      original,
+    });
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (
@@ -114,11 +130,13 @@ export const useGridEditing = (
       });
     }
   };
+  const position = active?.draft?.position() ?? active;
   const editing =
     active && controller
       ? {
-          row: active.row,
-          column: active.column,
+          row: position!.row,
+          column: position!.column,
+          draft: active.draft,
           initialValue: active.input,
           originalValue: active.original,
           controller,
@@ -127,11 +145,13 @@ export const useGridEditing = (
             const focus = {
               row: Math.min(
                 SPREADSHEET_EDITOR_LIMITS.rows - 1,
-                active.row + (movement === "down" ? 1 : 0),
+                (active.draft?.position()?.row ?? active.row) +
+                  (movement === "down" ? 1 : 0),
               ),
               column: Math.min(
                 SPREADSHEET_EDITOR_LIMITS.columns - 1,
-                active.column + (movement === "next" ? 1 : 0),
+                (active.draft?.position()?.column ?? active.column) +
+                  (movement === "next" ? 1 : 0),
               ),
             };
             select({ anchor: focus, focus });

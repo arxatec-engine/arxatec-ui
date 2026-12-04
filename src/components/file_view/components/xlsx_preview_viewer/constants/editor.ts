@@ -49,8 +49,7 @@ export const SPREADSHEET_EDITOR_LABELS: SpreadsheetEditorLabels = {
   unmerge: "Unmerge cells",
   clear: "Clear values",
   apply: "Apply",
-  calculationPending:
-    "Formula results are pending recalculation in a compatible spreadsheet application.",
+  calculationPending: "Calculating formulas…",
   editError: "This change could not be applied.",
   unsupported:
     "This workbook contains features that this editor cannot safely preserve.",

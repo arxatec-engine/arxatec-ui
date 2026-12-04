@@ -24,6 +24,7 @@ export type FileXlsxPreviewViewerProps = {
 } & ({ file: File; url?: never } | { url: string; file?: never });
 
 export interface SpreadsheetCell {
+  hyperlink?: string;
   text: string;
   style: CSSProperties;
   formula?: string;
@@ -46,6 +47,8 @@ export interface SpreadsheetMerge {
 }
 
 export interface SpreadsheetSheet {
+  state?: "visible" | "hidden" | "veryHidden";
+  id?: string;
   name: string;
   rowCount: number;
   columnCount: number;

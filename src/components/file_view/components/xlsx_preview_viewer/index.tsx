@@ -20,3 +20,24 @@ export type {
   SpreadsheetEditorHandle,
   SpreadsheetEditorLabels,
 } from "./types/editing";
+
+export type {
+  SpreadsheetCollaboration,
+  SpreadsheetPeer,
+  SpreadsheetBatch,
+  SpreadsheetSynchronization,
+} from "./types/collaboration";
+export type { SpreadsheetAdvancedLabels } from "./constants/advanced";
+export type {
+  WorkbookOperation,
+  WorkbookTransaction,
+} from "./engine/domain/operations.js";
+export type {
+  CellAddress,
+  CellRange,
+  CellFormat,
+  WorkbookChart,
+  WorkbookPivot,
+  WorkbookImage,
+  WorkbookMedia,
+} from "./engine/domain/types.js";

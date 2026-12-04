@@ -33,7 +33,10 @@ export const SpreadsheetSheetTabs = ({
     >
       <TabsList aria-label={label} className="h-auto bg-muted">
         {sheets.map((sheet, index) => (
-          <TabsTrigger key={index} value={String(index)}>
+          <TabsTrigger
+            key={sheet.id ?? index}
+            value={sheet.id ?? String(index)}
+          >
             {sheet.name}
           </TabsTrigger>
         ))}
