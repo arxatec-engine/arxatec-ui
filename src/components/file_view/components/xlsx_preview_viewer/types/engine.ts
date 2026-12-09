@@ -41,3 +41,7 @@ export interface SpreadsheetOperationRequest {
   operations: WorkbookOperation[];
   media?: WorkbookMedia[];
 }
+export interface SpreadsheetEngineClient {
+  request(command: SpreadsheetEngineCommand): Promise<SpreadsheetEngineResult>;
+  destroy(): void;
+}

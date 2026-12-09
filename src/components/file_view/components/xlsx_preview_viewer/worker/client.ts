@@ -1,4 +1,5 @@
 import type {
+  SpreadsheetEngineClient,
   SpreadsheetEngineCommand,
   SpreadsheetEngineReply,
   SpreadsheetEngineResult,
@@ -33,7 +34,7 @@ export class SpreadsheetWorkerClient {
       this.destroy(new Error("SPREADSHEET_ENGINE_FAILED"));
   }
 
-  static async create(): Promise<SpreadsheetWorkerClient> {
+  static async create(): Promise<SpreadsheetEngineClient> {
     const { default: SpreadsheetWorker } =
       await import("../utilities/engine.worker?worker&inline");
     return new SpreadsheetWorkerClient(new SpreadsheetWorker());

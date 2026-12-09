@@ -4,6 +4,7 @@ import type {
   SpreadsheetSynchronization,
 } from "../../types/collaboration";
 import type {
+  SpreadsheetEngineClient,
   SpreadsheetEngineCommand,
   SpreadsheetEngineResult,
 } from "../../types/engine";
@@ -11,7 +12,7 @@ import { SpreadsheetWorkerClient } from "../../worker/client";
 import { SpreadsheetEditorStore } from "./store";
 
 export class SpreadsheetEditorBridge {
-  private client?: SpreadsheetWorkerClient;
+  private client?: SpreadsheetEngineClient;
   private closed = false;
   private opening = 0;
   private unsubscribe?: () => void;
