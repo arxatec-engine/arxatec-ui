@@ -38,6 +38,7 @@ function setup(submit: SpreadsheetCollaboration["submit"], synchronize?: Promise
       accepted = true;
       return workbookView([batch.transaction.id], batch);
     }
+    if (command.kind === "export") return { kind: "export", bytes: Uint8Array.from([21]) } as const;
     if (command.kind === "exportRecovery") return { kind: "export", bytes: Uint8Array.from([42]) } as const;
     if (command.kind === "capture") return workbookView(accepted ? [batch.transaction.id] : []);
     if (command.kind === "synchronize") {
@@ -121,6 +122,27 @@ describe("spreadsheet collaboration flush", () => {
       const outcome = await bridge.flush().then(() => null, (error: unknown) => error);
       expect(outcome).toBeInstanceOf(Error);
       expect(store.snapshot().pending).toEqual(["local-edit"]);
+    } finally {
+      bridge.destroy();
+    }
+  });
+
+  it("rejects normal export after submission fails while retaining local recovery", async () => {
+    const failure = new Error("SUBMIT_REJECTED");
+    const submit = vi.fn(async () => { throw failure; });
+    const { bridge, store, request, destroy, onError } = setup(submit);
+    try {
+      await bridge.open(new AbortController().signal);
+      expect(await bridge.execute({ kind: "apply", batch, shared: true })).toBe(true);
+      await vi.waitFor(() => expect(onError).toHaveBeenCalledWith(failure));
+      expect(store.snapshot().pending).toEqual(["local-edit"]);
+      expect(destroy).not.toHaveBeenCalled();
+
+      await expect(bridge.save(false)).rejects.toBe(failure);
+      expect(request).not.toHaveBeenCalledWith({ kind: "export" });
+      await expect(bridge.save(true)).resolves.toEqual(Uint8Array.from([42]));
+      expect(request).toHaveBeenCalledWith({ kind: "exportRecovery" });
+      expect(destroy).not.toHaveBeenCalled();
     } finally {
       bridge.destroy();
     }

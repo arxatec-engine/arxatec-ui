@@ -159,6 +159,7 @@ export class SpreadsheetEditorBridge {
   }
   async save(recovery: boolean): Promise<Uint8Array<ArrayBuffer>> {
     await Promise.all(this.requests);
+    if (!recovery && this.failure) throw this.failure;
     if (!this.client || !this.store.snapshot().ready)
       throw new Error("SPREADSHEET_NOT_READY");
     const result = await this.client.request({

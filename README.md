@@ -768,6 +768,8 @@ does not prove durable persistence. `flush()` waits for the draft and outgoing
 work and rejects on failure or unconfirmed batches.
 
 Normal download never substitutes recovery automatically. The explicit recovery
+action is required when synchronization has failed; normal export rejects that
+failure. The recovery
 action names its file `*.recovery.xlsx` and exports accepted local workbook state,
 including pending batches, without applying or clearing text still being edited.
 Copy that text separately or confirm it before a normal save. Recovery may keep
