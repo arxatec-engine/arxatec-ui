@@ -31,12 +31,12 @@ export const SpreadsheetFormulaBar = ({ sheet, selection }: Props) => {
         placeholder={advanced.labels.formulaPlaceholder}
         className="h-8 font-mono text-xs"
         value={form.input}
-        readOnly={!form.editor}
+        readOnly={!form.canEdit}
         onChange={(event) => form.change(event.target.value)}
         onFocus={form.focus}
         onBlur={form.blur}
       />
-      {form.editor && (
+      {form.canEdit && (
         <Button size="sm" type="submit" disabled={form.input === form.value}>
           {advanced.labels.apply}
         </Button>

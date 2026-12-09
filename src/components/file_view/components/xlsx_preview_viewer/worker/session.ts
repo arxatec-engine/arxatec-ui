@@ -27,22 +27,17 @@ export class SpreadsheetWorkerSession {
     engine.applyWithMedia(batch.transaction, batch.media);
   }
 
-  private async rebuild(): Promise<SpreadsheetEngine> {
-    if (!this.base) throw new Error("SPREADSHEET_NOT_READY");
-    const engine = await restoreSpreadsheet(this.base);
+  private async rebuild(
+    base = this.base,
+    confirmed = this.confirmed,
+    pending = this.pending,
+  ): Promise<{ engine: SpreadsheetEngine; calculationError?: string }> {
+    if (!base) throw new Error("SPREADSHEET_NOT_READY");
+    const engine = await restoreSpreadsheet(base);
     try {
-      for (const entry of this.confirmed) this.apply(engine, entry.batch);
-      for (const batch of this.pending) this.apply(engine, batch);
-      try {
-        await engine.calculate();
-        this.calculationError = undefined;
-      } catch (cause) {
-        this.calculationError =
-          cause instanceof Error
-            ? cause.message
-            : "SPREADSHEET_CALCULATION_FAILED";
-      }
-      return engine;
+      for (const entry of confirmed) this.apply(engine, entry.batch);
+      for (const batch of pending) this.apply(engine, batch);
+      return { engine, calculationError: await this.calculateEngine(engine) };
     } catch (error) {
       engine.destroy();
       throw error;
@@ -54,40 +49,58 @@ export class SpreadsheetWorkerSession {
       throw new Error("SPREADSHEET_GENERATION_CONFLICT");
     if (state.sequence < this.sequence) return;
     const acknowledged = new Set(state.confirmed ?? []);
-    let rebuild = Boolean(state.snapshot);
-    if (state.snapshot) {
-      this.base = state.snapshot;
-      this.sequence = state.snapshotSequence;
-      this.confirmed = [];
-    }
+    const base = state.snapshot ?? this.base;
+    let sequence = state.snapshot ? state.snapshotSequence : this.sequence;
+    const confirmed = state.snapshot ? [] : [...this.confirmed];
+    const incoming: SpreadsheetSynchronization["updates"] = [];
     for (const entry of state.updates) {
-      if (entry.sequence <= this.sequence) continue;
-      if (entry.sequence !== this.sequence + 1)
+      if (entry.sequence <= sequence) continue;
+      if (entry.sequence !== sequence + 1)
         throw new Error("SPREADSHEET_SEQUENCE_GAP");
-      this.confirmed.push(entry);
-      this.sequence = entry.sequence;
-      if (
-        !rebuild &&
-        this.pending[0]?.transaction.id === entry.batch.transaction.id
-      ) {
-        this.engine!.confirm(entry.batch.transaction);
-        this.pending.shift();
-      } else if (!rebuild && !this.pending.length)
-        this.apply(this.engine!, entry.batch);
-      else rebuild = true;
+      confirmed.push(entry);
+      incoming.push(entry);
+      sequence = entry.sequence;
       acknowledged.add(entry.batch.transaction.id);
     }
-    if (this.sequence !== state.sequence)
+    if (sequence !== state.sequence)
       throw new Error("SPREADSHEET_SEQUENCE_GAP");
-    this.pending = this.pending.filter(
+    const pending = this.pending.filter(
       (batch) => !acknowledged.has(batch.transaction.id),
     );
-    if (rebuild) {
-      const engine = await this.rebuild();
+    if (
+      !state.snapshot &&
+      this.pending.some(
+        (batch) =>
+          acknowledged.has(batch.transaction.id) &&
+          !confirmed.some(
+            (entry) => entry.batch.transaction.id === batch.transaction.id,
+          ),
+      )
+    )
+      throw new Error("SPREADSHEET_SEQUENCE_GAP");
+    const entry = incoming[0];
+    const single = !state.snapshot && incoming.length === 1;
+    const own =
+      single && this.pending[0]?.transaction.id === entry.batch.transaction.id;
+    if (own || (single && !this.pending.length)) {
+      if (own) this.engine!.confirm(entry.batch.transaction);
+      else this.apply(this.engine!, entry.batch);
+      this.calculationError = await this.calculateEngine(this.engine!);
+    } else if (
+      state.snapshot ||
+      incoming.length ||
+      pending.length !== this.pending.length
+    ) {
+      const next = await this.rebuild(base, confirmed, pending);
       this.engine?.destroy();
-      this.engine = engine;
+      this.engine = next.engine;
+      this.calculationError = next.calculationError;
       this.sentMedia.clear();
-    } else await this.calculate();
+    } else if (this.calculationError) await this.calculate();
+    this.base = base;
+    this.sequence = sequence;
+    this.confirmed = confirmed;
+    this.pending = pending;
   }
 
   async execute(
@@ -115,7 +128,9 @@ export class SpreadsheetWorkerSession {
         }
         if (this.sequence !== initial.sequence)
           throw new Error("SPREADSHEET_SEQUENCE_GAP");
-        this.engine = await this.rebuild();
+        const next = await this.rebuild();
+        this.engine = next.engine;
+        this.calculationError = next.calculationError;
       } else {
         this.engine = await openSpreadsheet(command.bytes);
         this.base = this.engine.snapshot();
@@ -133,10 +148,11 @@ export class SpreadsheetWorkerSession {
         return { kind: "export", bytes: await this.engine.export() };
       if (command.kind === "synchronize") await this.synchronize(command.state);
       else if (command.kind === "discard") {
-        this.pending = [];
-        const engine = await this.rebuild();
+        const next = await this.rebuild(this.base, this.confirmed, []);
         this.engine.destroy();
-        this.engine = engine;
+        this.engine = next.engine;
+        this.calculationError = next.calculationError;
+        this.pending = [];
         this.sentMedia.clear();
       } else {
         const batch: SpreadsheetBatch =
@@ -164,14 +180,19 @@ export class SpreadsheetWorkerSession {
   }
 
   private async calculate(): Promise<void> {
+    this.calculationError = await this.calculateEngine(this.engine!);
+  }
+
+  private async calculateEngine(
+    engine: SpreadsheetEngine,
+  ): Promise<string | undefined> {
     try {
-      await this.engine!.calculate();
-      this.calculationError = undefined;
+      await engine.calculate();
+      return undefined;
     } catch (cause) {
-      this.calculationError =
-        cause instanceof Error
-          ? cause.message
-          : "SPREADSHEET_CALCULATION_FAILED";
+      return cause instanceof Error
+        ? cause.message
+        : "SPREADSHEET_CALCULATION_FAILED";
     }
   }
 

@@ -34,6 +34,7 @@ structural changes. Cells use stable sheet, row and column IDs; ranges carry
 endpoint anchors, paste carries each destination ID, pivots carry field IDs and
 sort carries its column ID. A deleted target rejects the transaction.
 `apply` is atomic, validates aggregate work and deduplicates transaction IDs.
+Mutation and calculation share one workbook checkpoint/journal restoration path.
 Reusing an ID with different content fails. Calculation is explicit and separate
 from mutation so Service's interactive lane can validate without recalculating.
 
@@ -51,15 +52,15 @@ overwrite another cell. It does not claim that pending calculation succeeded.
 
 ## Implementation and supported scope
 
-| Directory | Responsibility |
-| --- | --- |
-| `domain` | Portable types, validation, resource budgets and protocol |
-| `workbook` | Identity, transactional journal, workbook state and view patches |
-| `commands` | Cell, sheet, axis, object and range intent operations |
-| `formulas` | Formula reference transformations and headless Univer runtime |
-| `charts` | Six supported native chart types and their source caches |
-| `pivots` | Aggregation, output ownership, native caches and recovery reports |
-| `package` | Bounded ZIP/XML import, native OOXML objects and preserved parts |
+| Directory  | Responsibility                                                    |
+| ---------- | ----------------------------------------------------------------- |
+| `domain`   | Portable types, validation, resource budgets and protocol         |
+| `workbook` | Identity, transactional journal, workbook state and view patches  |
+| `commands` | Cell, sheet, axis, object and range intent operations             |
+| `formulas` | Formula reference transformations and headless Univer runtime     |
+| `charts`   | Six supported native chart types and their source caches          |
+| `pivots`   | Aggregation, output ownership, native caches and recovery reports |
+| `package`  | Bounded ZIP/XML import, native OOXML objects and preserved parts  |
 
 ExcelJS owns the workbook representation, Univer provides formula calculation,
 and the Arxatec layer owns stable commands, replay, browser views and native
@@ -96,10 +97,15 @@ The core bounds input to 20 MiB, ZIP expansion to 64 MiB, each part to 8 MiB and
 1,000 operations and an aggregate 100,000-cell budget. Pivot source rectangles
 share another 100,000-cell budget. Each object category has at most 100 objects;
 each PNG/JPEG is at most 5 MiB, 16 million pixels and 16,384 pixels per side.
+Exported images share at most 40 distinct parts and 32 MiB of bytes, independent
+of the 100 placements. Imported packages count every original media part,
+including unreferenced ones. A replacement transaction can release and add a part
+atomically. History media remain available for replay until checkpoint rebasing.
 Displayed object dimensions are bounded separately. Service can apply stricter
 upload and extraction limits before this engine runs.
 
 The UI runs `engine/test/{workbook,roundtrip,convergence}.test.ts` and
+`engine/test/media_budget.test.ts`,
 `worker/session.test.ts` in JSDOM and Node. They check atomic rollback,
 idempotence, structural intent, formula replay, native relationships and pivot
 recovery. Platform's synthetic core/LibreOffice fixtures independently inspect

@@ -4,6 +4,8 @@ export interface SpreadsheetCellDraft {
   id: string;
   position: () => { sheet: string; row: number; column: number } | null;
   commit: (input: string) => boolean;
+  commitAsync?: (input: string) => Promise<boolean>;
+  canEdit?: () => boolean;
 }
 
 export interface SpreadsheetEditorController {
@@ -14,7 +16,14 @@ export interface SpreadsheetEditorController {
   ) => SpreadsheetCellDraft | null;
   currencyFormat?: string;
   apply: (edit: SpreadsheetEdit) => boolean;
-  registerDraft: (commit: (() => void) | null, dirty: boolean) => void;
+  applyAsync?: (edit: SpreadsheetEdit) => Promise<boolean>;
+  registerDraft: (
+    commit: (() => boolean | void | Promise<boolean | void>) | null,
+    dirty: boolean,
+    owner?: object,
+  ) => boolean | void;
+  canRegisterDraft?: (owner: object) => boolean;
+  retainDraft?: boolean;
   labels: SpreadsheetEditorLabels;
 }
 
@@ -24,6 +33,8 @@ export interface SpreadsheetCellEditing {
   column: number;
   initialValue: string;
   originalValue: string;
+  readOnly?: boolean;
+  change?: (input: string) => void;
   controller: SpreadsheetEditorController;
   close: (movement?: "next" | "down") => void;
 }

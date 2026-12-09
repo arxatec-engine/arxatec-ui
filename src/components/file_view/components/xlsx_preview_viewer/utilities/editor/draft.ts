@@ -11,7 +11,12 @@ interface Options {
   row: number;
   column: number;
   apply: (edit: SpreadsheetEdit, intent: WorkbookOperation) => boolean;
+  applyAsync?: (
+    edit: SpreadsheetEdit,
+    intent: WorkbookOperation,
+  ) => Promise<boolean>;
   reportError: (error: unknown) => void;
+  canEdit?: () => boolean;
 }
 
 export function createSpreadsheetCellDraft(
@@ -42,31 +47,46 @@ export function createSpreadsheetCellDraft(
     );
     return row < 0 || column < 0 ? null : { sheet: current.name, row, column };
   };
+  const prepare = (input: string) => {
+    const target = position();
+    if (!target) {
+      options.reportError(new Error("SPREADSHEET_CELL_MISSING"));
+      return null;
+    }
+    const original: SpreadsheetEdit = {
+      kind: "cell",
+      sheet: options.sheet,
+      row: options.row,
+      column: options.column,
+      input,
+    };
+    try {
+      return {
+        edit: { ...original, ...target },
+        intent: legacyEditorOperation(original, baseline.identities),
+      };
+    } catch (error) {
+      options.reportError(error);
+      return null;
+    }
+  };
   return {
     id: `${address.sheetId}/${address.rowId}/${address.columnId}`,
     position,
+    canEdit: options.canEdit,
     commit: (input) => {
-      const target = position();
-      if (!target) {
-        options.reportError(new Error("SPREADSHEET_CELL_MISSING"));
-        return false;
-      }
-      const original: SpreadsheetEdit = {
-        kind: "cell",
-        sheet: options.sheet,
-        row: options.row,
-        column: options.column,
-        input,
-      };
-      try {
-        return options.apply(
-          { ...original, ...target },
-          legacyEditorOperation(original, baseline.identities),
-        );
-      } catch (error) {
-        options.reportError(error);
-        return false;
-      }
+      const request = prepare(input);
+      return request ? options.apply(request.edit, request.intent) : false;
     },
+    ...(options.applyAsync
+      ? {
+          commitAsync: (input: string) => {
+            const request = prepare(input);
+            return request
+              ? options.applyAsync!(request.edit, request.intent)
+              : Promise.resolve(false);
+          },
+        }
+      : {}),
   };
 }

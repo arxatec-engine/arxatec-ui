@@ -4,6 +4,7 @@ import {
   mkdir,
   readdir,
   readFile,
+  rm,
   writeFile,
 } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -28,6 +29,7 @@ async function files(directory, predicate) {
   }
   return result;
 }
+await rm(new URL("dist/", engine), { recursive: true, force: true });
 execFileSync(
   "pnpm",
   ["exec", "tsc", "-p", fileURLToPath(new URL("tsconfig.json", engine))],

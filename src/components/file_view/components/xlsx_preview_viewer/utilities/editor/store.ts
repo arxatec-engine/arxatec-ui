@@ -13,6 +13,7 @@ export interface SpreadsheetEditorSnapshot {
   pending: string[];
   error?: Error;
   editError: boolean;
+  editFailure?: Error;
   calculationError?: string;
 }
 
@@ -44,12 +45,32 @@ export class SpreadsheetEditorStore {
   publish(patch: Partial<SpreadsheetEditorSnapshot>): void {
     if (!this.active) return;
     this.state = { ...this.state, ...patch };
-    for (const listener of this.listeners) listener();
+    for (const listener of this.listeners) {
+      try {
+        listener();
+      } catch (error) {
+        this.state = {
+          ...this.state,
+          editError: true,
+          editFailure:
+            error instanceof Error
+              ? error
+              : new Error("SPREADSHEET_OBSERVER_FAILED"),
+        };
+      }
+    }
+  }
+  notify(observer: () => void): void {
+    try {
+      observer();
+    } catch (error) {
+      this.reportError(error);
+    }
   }
   changed(): void {
     const revision = this.state.revision + 1;
-    this.publish({ revision, editError: false });
-    this.callbacks().onChange?.(revision);
+    this.publish({ revision, editError: false, editFailure: undefined });
+    this.notify(() => this.callbacks().onChange?.(revision));
   }
   receive(result: SpreadsheetEngineResult): void {
     if (result.kind !== "view" || !this.active) return;
@@ -66,15 +87,22 @@ export class SpreadsheetEditorStore {
       pending: result.pending,
       calculationError: result.calculationError,
     });
-    this.callbacks().collaboration?.onPendingChange?.(result.pending);
+    this.notify(() =>
+      this.callbacks().collaboration?.onPendingChange?.(result.pending),
+    );
   }
-  reportError: (error: unknown) => void = (): void =>
-    this.publish({ editError: true });
+  reportError = (error: unknown): void => {
+    this.publish({
+      editError: true,
+      editFailure:
+        error instanceof Error ? error : new Error("SPREADSHEET_EDIT_FAILED"),
+    });
+  };
   fail(cause: unknown): void {
     const error =
       cause instanceof Error ? cause : new Error("SPREADSHEET_ENGINE_FAILED");
     this.publish({ error, ready: false });
-    this.callbacks().onError?.(error);
+    this.notify(() => this.callbacks().onError?.(error));
   }
   close(): void {
     this.active = false;

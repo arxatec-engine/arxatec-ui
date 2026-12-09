@@ -3,9 +3,11 @@ import type {
   SpreadsheetEdit,
 } from "../../types/editing";
 import type { SpreadsheetCellDraft } from "../../types/interaction";
-import type { SpreadsheetOperationRequest } from "../../types/engine";
+import type {
+  SpreadsheetEngineCommand,
+  SpreadsheetOperationRequest,
+} from "../../types/engine";
 import type { WorkbookOperation } from "../../engine/domain/operations.js";
-import { applySpreadsheetEdit } from "../editing/apply";
 import { anchorEditorOperation, legacyEditorOperation } from "./operation";
 import { spreadsheetRangesOverlap } from "./address";
 import { createSpreadsheetCellDraft } from "./draft";
@@ -34,6 +36,9 @@ export class SpreadsheetEditorSession {
     return this.bridge.open(signal);
   }
   reportError = (error: unknown): void => this.store.reportError(error);
+  notify(observer: () => void): void {
+    this.store.notify(observer);
+  }
   setDraft(dirty: boolean): void {
     this.bridge.setDraft(dirty);
   }
@@ -48,61 +53,80 @@ export class SpreadsheetEditorSession {
       row,
       column,
       apply: (edit, intent) => this.applyLegacy(edit, intent),
+      applyAsync: (edit, intent) => this.applyLegacyAsync(edit, intent),
       reportError: this.reportError,
+      canEdit: () => this.bridge.canEdit(),
     });
   applyLegacy(edit: SpreadsheetEdit, intent?: WorkbookOperation): boolean {
-    const projection = this.store.snapshot().projection;
-    if (!projection || !this.bridge.canEdit()) return false;
     try {
-      const identity = projection.identities.find(
-        (sheet) => sheet.name === edit.sheet,
-      );
-      if (!identity) throw new Error("SPREADSHEET_SHEET_MISSING");
-      const range =
-        "range" in edit
-          ? { ...edit.range, sheetId: identity.id }
-          : "row" in edit
-            ? {
-                sheetId: identity.id,
-                startRow: edit.row,
-                endRow:
-                  edit.row +
-                  (edit.kind === "paste" ? edit.values.length - 1 : 0),
-                startColumn: edit.column,
-                endColumn:
-                  edit.column +
-                  (edit.kind === "paste"
-                    ? Math.max(...edit.values.map((row) => row.length)) - 1
-                    : 0),
-              }
-            : undefined;
-      if (
-        range &&
-        projection.protectedRanges.some((output) =>
-          spreadsheetRangesOverlap(range, output),
-        )
-      )
-        throw new Error("SPREADSHEET_PIVOT_OUTPUT_READONLY");
-      const workbook = applySpreadsheetEdit(projection.workbook, edit);
-      this.store.publish({ projection: { ...projection, workbook } });
-      void this.bridge.execute({
-        kind: "apply",
-        batch: {
-          transaction: {
-            id: crypto.randomUUID(),
-            operations: [
-              intent ?? legacyEditorOperation(edit, projection.identities),
-            ],
-          },
-          media: [],
-        },
-        shared: Boolean(this.callbacks().collaboration),
-      });
+      const command = this.legacyCommand(edit, intent);
+      if (!command) return false;
+      void this.bridge.execute(command);
       return true;
     } catch (cause) {
       this.reportError(cause);
       return false;
     }
+  }
+  applyLegacyAsync(
+    edit: SpreadsheetEdit,
+    intent?: WorkbookOperation,
+  ): Promise<boolean> {
+    try {
+      const command = this.legacyCommand(edit, intent);
+      return command ? this.bridge.execute(command) : Promise.resolve(false);
+    } catch (cause) {
+      this.reportError(cause);
+      return Promise.resolve(false);
+    }
+  }
+  private legacyCommand(
+    edit: SpreadsheetEdit,
+    intent?: WorkbookOperation,
+  ): SpreadsheetEngineCommand | null {
+    const projection = this.store.snapshot().projection;
+    if (!projection || !this.bridge.canEdit()) return null;
+    const identity = projection.identities.find(
+      (sheet) => sheet.name === edit.sheet,
+    );
+    if (!identity) throw new Error("SPREADSHEET_SHEET_MISSING");
+    const range =
+      "range" in edit
+        ? { ...edit.range, sheetId: identity.id }
+        : "row" in edit
+          ? {
+              sheetId: identity.id,
+              startRow: edit.row,
+              endRow:
+                edit.row + (edit.kind === "paste" ? edit.values.length - 1 : 0),
+              startColumn: edit.column,
+              endColumn:
+                edit.column +
+                (edit.kind === "paste"
+                  ? Math.max(...edit.values.map((row) => row.length)) - 1
+                  : 0),
+            }
+          : undefined;
+    if (
+      range &&
+      projection.protectedRanges.some((output) =>
+        spreadsheetRangesOverlap(range, output),
+      )
+    )
+      throw new Error("SPREADSHEET_PIVOT_OUTPUT_READONLY");
+    return {
+      kind: "apply",
+      batch: {
+        transaction: {
+          id: crypto.randomUUID(),
+          operations: [
+            intent ?? legacyEditorOperation(edit, projection.identities),
+          ],
+        },
+        media: [],
+      },
+      shared: Boolean(this.callbacks().collaboration),
+    };
   }
   apply(request: SpreadsheetOperationRequest): Promise<boolean> {
     try {

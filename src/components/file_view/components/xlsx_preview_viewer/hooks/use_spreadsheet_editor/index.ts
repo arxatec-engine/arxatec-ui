@@ -17,6 +17,7 @@ import type { SpreadsheetEditorController } from "../../types/interaction";
 import type { SpreadsheetAdvancedController } from "../../contexts/advanced";
 import { SpreadsheetEditorSession } from "../../utilities/editor/session";
 import { spreadsheetAddress } from "../../utilities/editor/address";
+import { downloadSpreadsheetCopy } from "../../utilities/editor/download";
 
 export const useSpreadsheetEditor = (props: FileXlsxDocumentEditorProps) => {
   const callbacks = useRef(props);
@@ -36,7 +37,11 @@ export const useSpreadsheetEditor = (props: FileXlsxDocumentEditorProps) => {
     session.getSnapshot,
     session.getSnapshot,
   );
-  const draft = useRef<{ commit: (() => void) | null; dirty: boolean }>({
+  const draft = useRef<{
+    commit: (() => boolean | void | Promise<boolean | void>) | null;
+    dirty: boolean;
+    owner?: object;
+  }>({
     commit: null,
     dirty: false,
   });
@@ -46,8 +51,8 @@ export const useSpreadsheetEditor = (props: FileXlsxDocumentEditorProps) => {
   useEffect(() => {
     const abort = new AbortController();
     draft.current = { commit: null, dirty: false };
-    callbacks.current.onReady?.(false);
-    callbacks.current.onChange?.(0);
+    session.notify(() => callbacks.current.onReady?.(false));
+    session.notify(() => callbacks.current.onChange?.(0));
     void session.open(abort.signal);
     return () => {
       abort.abort();
@@ -56,17 +61,31 @@ export const useSpreadsheetEditor = (props: FileXlsxDocumentEditorProps) => {
   }, [session]);
 
   const controller: SpreadsheetEditorController = {
-    beginCell: session.beginCell,
+    beginCell: (sheet, row, column) => {
+      if (draft.current.dirty) {
+        void draft.current.commit?.();
+        return null;
+      }
+      return session.beginCell(sheet, row, column);
+    },
     currencyFormat: props.currencyFormat,
     labels,
-    registerDraft: (commit, dirty) => {
-      draft.current = { commit, dirty };
+    canRegisterDraft: (owner) =>
+      !draft.current.dirty || draft.current.owner === owner,
+    registerDraft: (commit, dirty, owner) => {
+      if (draft.current.dirty && draft.current.owner !== owner) return false;
+      draft.current = { commit, dirty, owner };
       session.setDraft(dirty);
-      callbacks.current.onChange?.(
-        session.getSnapshot().revision + Number(dirty),
+      session.notify(() =>
+        callbacks.current.onChange?.(
+          session.getSnapshot().revision + Number(dirty),
+        ),
       );
+      return true;
     },
     apply: (edit) => session.applyLegacy(edit),
+    applyAsync: (edit) => session.applyLegacyAsync(edit),
+    retainDraft: true,
   };
   const advanced: SpreadsheetAdvancedController | null = state.projection
     ? {
@@ -82,8 +101,10 @@ export const useSpreadsheetEditor = (props: FileXlsxDocumentEditorProps) => {
       }
     : null;
   const save = async (recovery = false) => {
-    draft.current.commit?.();
-    if (draft.current.dirty) throw new Error("SPREADSHEET_NOT_READY");
+    if (!recovery) {
+      await draft.current.commit?.();
+      if (draft.current.dirty) throw new Error("SPREADSHEET_NOT_READY");
+    }
     return session.save(recovery);
   };
   const handle: SpreadsheetEditorHandle = {
@@ -98,7 +119,8 @@ export const useSpreadsheetEditor = (props: FileXlsxDocumentEditorProps) => {
     save: () => save(),
     saveRecovery: () => save(true),
     flush: async () => {
-      draft.current.commit?.();
+      await draft.current.commit?.();
+      if (draft.current.dirty) throw new Error("SPREADSHEET_CHANGES_PENDING");
       await session.flush();
     },
   };
@@ -112,6 +134,14 @@ export const useSpreadsheetEditor = (props: FileXlsxDocumentEditorProps) => {
     error: state.error,
     editError: state.editError,
     calculationError: state.calculationError,
+    download: async (recovery = false) => {
+      try {
+        if (!recovery && props.onDownload) await props.onDownload();
+        else await downloadSpreadsheetCopy(handle, props.file.name, recovery);
+      } catch (error) {
+        session.reportError(error);
+      }
+    },
     retry: () => setAttempt((value) => value + 1),
   };
 };

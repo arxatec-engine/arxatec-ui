@@ -59,6 +59,20 @@ export const FileXlsxDocumentEditorContent = forwardRef<
                 {editor.advanced?.labels.calculationError}
               </p>
             )}
+            {(editor.editError || editor.calculationError) && (
+              <div className="flex shrink-0 items-center gap-2 border-b px-3 py-2">
+                <p className="text-xs text-muted-foreground">
+                  {editor.advanced?.labels.recoveryDescription}
+                </p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void editor.download(true)}
+                >
+                  {editor.advanced?.labels.localRecovery}
+                </Button>
+              </div>
+            )}
             {editor.workbook.calculationPending && !editor.calculationError && (
               <p
                 role="status"
@@ -70,30 +84,7 @@ export const FileXlsxDocumentEditorContent = forwardRef<
             <SpreadsheetWorkspace
               workbook={editor.workbook}
               labels={editor.labels}
-              onDownload={() => {
-                if (props.onDownload) {
-                  void props.onDownload();
-                  return;
-                }
-                void editor.handle
-                  .save()
-                  .catch(() => editor.handle.saveRecovery!())
-                  .then((bytes) => {
-                    const url = URL.createObjectURL(
-                      new Blob([bytes], {
-                        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                      }),
-                    );
-                    const anchor = document.createElement("a");
-                    anchor.href = url;
-                    anchor.download = props.file.name;
-                    anchor.click();
-                    setTimeout(() => URL.revokeObjectURL(url), 1000);
-                  })
-                  .catch((error: unknown) =>
-                    editor.advanced?.reportError(error),
-                  );
-              }}
+              onDownload={() => void editor.download()}
             />
           </SpreadsheetEditingContext.Provider>
         </SpreadsheetAdvancedContext.Provider>

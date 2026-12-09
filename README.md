@@ -735,15 +735,15 @@ Service for authoritative validation and durable materialization; no workbook
 state is uploaded by this component without a consumer callback. Startup imports
 remain independent of this deferred `/file-view/xlsx` entry.
 
-| Surface | Available behavior |
-| --- | --- |
-| Cells and formulas | Typed values, formula bar, TSV paste, automatic formula results, named references, links and safe merge/unmerge |
-| Formatting | Font, emphasis, colors, alignment, wrap, number/date/percentage/currency formats, borders and row/column dimensions |
-| Sheets and structure | Add, rename, duplicate, reorder, delete and show/hide sheets; insert/remove rows or columns; sort a selected range |
-| Images | Insert PNG/JPEG, move, resize, edit description and remove |
-| Charts | Native column, bar, line, pie, area and scatter charts; edit source/title/size, move and remove |
-| Pivot tables | Select source/destination, rows/columns, multiple sum/count/average/min/max measures, typed value-list filters, refresh and remove |
-| Collaboration adapter | Stable cell/range identities, canonical replay, pending batches, read-only mode and presence overlays |
+| Surface               | Available behavior                                                                                                                 |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Cells and formulas    | Typed values, formula bar, TSV paste, automatic formula results, named references, links and safe merge/unmerge                    |
+| Formatting            | Font, emphasis, colors, alignment, wrap, number/date/percentage/currency formats, borders and row/column dimensions                |
+| Sheets and structure  | Add, rename, duplicate, reorder, delete and show/hide sheets; insert/remove rows or columns; sort a selected range                 |
+| Images                | Insert PNG/JPEG, move, resize, edit description and remove                                                                         |
+| Charts                | Native column, bar, line, pie, area and scatter charts; edit source/title/size, move and remove                                    |
+| Pivot tables          | Select source/destination, rows/columns, multiple sum/count/average/min/max measures, typed value-list filters, refresh and remove |
+| Collaboration adapter | Stable cell/range identities, canonical replay, pending batches, read-only mode and presence overlays                              |
 
 Double-click, Enter, F2 or typing starts cell editing. Enter/Tab commits, Escape
 cancels, and Delete/Backspace clears selected values without clearing formats.
@@ -761,6 +761,17 @@ must remain confirmed even when there are no delta updates. Keep transaction IDs
 bytes, range anchors, formula references and paste destination IDs unchanged on
 retry. The consumer performs authentication, authorization, admission and
 reconnect repair. `readOnly` uses the same projection without editing controls.
+Cell and formula drafts wait for local worker acceptance before closing. Dirty
+drafts keep their stable target during read-only/disconnect transitions; only
+their current owner can clear them. A revision counts queued local intent and
+does not prove durable persistence. `flush()` waits for the draft and outgoing
+work and rejects on failure or unconfirmed batches.
+
+Normal download never substitutes recovery automatically. The explicit recovery
+action names its file `*.recovery.xlsx` and exports accepted local workbook state,
+including pending batches, without applying or clearing text still being edited.
+Copy that text separately or confirm it before a normal save. Recovery may keep
+pending calculation and the last successful pivot report; it is not a server ACK.
 The complete engine contract is in [engine/README.md](src/components/file_view/components/xlsx_preview_viewer/engine/README.md).
 
 The core limits input to 20 MiB, 50 sheets, 20,000 rows, 512 columns and 100,000
@@ -768,7 +779,12 @@ initialized cells, including styled empty cells. Each transaction has at most
 1,000 operations and an aggregate 100,000-cell budget. Pivot sources share a
 100,000-cell budget. ZIP expansion is streamed and bounded before parsing;
 `ReadableStream` and `DecompressionStream` with `deflate-raw` are required.
-PNG/JPEG files have separate byte, dimension and pixel limits. Worker requests
+PNG/JPEG files have separate byte, dimension and pixel limits. There are at most
+40 distinct active image parts and 32 MiB of image bytes; up to 100 image
+placements can reuse those parts. Import counts all original image parts,
+including unreferenced ones. Transactions enforce the active-part budget before
+acceptance. Service tests also exercise materialization at this boundary.
+Worker requests
 have a 30-second deadline. Service applies its own upload/extraction limits.
 
 Native formula expressions, charts, pivot caches, images and relationships are

@@ -14,6 +14,10 @@ import { SpreadsheetEngine } from "./engine.js";
 import { workbookCellCount, workbookFormulaCount } from "./budget.js";
 import { decodeBytes } from "./base64.js";
 import { NativeWorkbook } from "./native.js";
+import {
+  assertWorkbookImageBudget,
+  assertWorkbookImagePartsBudget,
+} from "./media.js";
 
 export async function openSpreadsheet(
   input: Uint8Array,
@@ -21,6 +25,7 @@ export async function openSpreadsheet(
 ): Promise<SpreadsheetEngine> {
   const source = Uint8Array.from(input);
   const parts = await readWorkbookParts(source);
+  assertWorkbookImagePartsBudget(parts);
   assertEditableWorkbookParts(parts);
   const workbook = new NativeWorkbook();
   await workbook.xlsx.load(source.slice().buffer);
@@ -49,6 +54,7 @@ export async function openSpreadsheet(
     theme: readWorkbookTheme(workbook.model.themes),
   };
   if (!restoreWorkbookMetadata(state)) readWorkbookObjects(state);
+  assertWorkbookImageBudget(state);
   if (
     state.objects.pivots.reduce(
       (total, pivot) =>
@@ -98,10 +104,16 @@ export async function restoreSpreadsheet(
   const engine = await openSpreadsheet(decodeBytes(snapshot.source), {
     calculationContext: snapshot.calculationContext,
   });
-  for (const media of snapshot.media)
-    engine.addMedia({ ...media, bytes: decodeBytes(media.bytes) });
-  const { parseWorkbookTransaction } = await import("../domain/validation.js");
-  for (const transaction of snapshot.transactions)
-    engine.apply(parseWorkbookTransaction(transaction));
-  return engine;
+  try {
+    for (const media of snapshot.media)
+      engine.addMedia({ ...media, bytes: decodeBytes(media.bytes) });
+    const { parseWorkbookTransaction } =
+      await import("../domain/validation.js");
+    for (const transaction of snapshot.transactions)
+      engine.apply(parseWorkbookTransaction(transaction));
+    return engine;
+  } catch (error) {
+    engine.destroy();
+    throw error;
+  }
 }

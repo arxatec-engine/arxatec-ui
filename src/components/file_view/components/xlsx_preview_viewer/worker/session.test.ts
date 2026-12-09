@@ -367,6 +367,98 @@ describe("spreadsheet worker session", () => {
     expect(sheet.cells["2:0"].value).toBe("Pencil");
   });
 
+  it("rejects repeated rebases over a deleted target and keeps the draft recoverable", async () => {
+    const session = new SpreadsheetWorkerSession();
+    const opened = viewResult(await session.execute({ kind: "open", bytes: await workbookFixture(), collaboration: initialState() }));
+    const data = fullSheet(opened, "Datos");
+    const local: SpreadsheetBatch = { transaction: { id: "pending-on-deleted-row", operations: [
+      { kind: "cell", address: address(data, 1, 0), input: "Local draft" },
+    ] }, media: [] };
+    const remote: SpreadsheetBatch = { transaction: { id: "delete-pending-row", operations: [
+      { kind: "axis_remove", sheetId: data.id, axis: "row", ids: [data.rows[1]] },
+    ] }, media: [] };
+    const state: SpreadsheetSynchronization = {
+      ...initialState(), sequence: 1, updates: [{ sequence: 1, batch: remote }],
+    };
+    await session.execute({ kind: "apply", batch: local, shared: true });
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await expect(session.execute({ kind: "synchronize", state })).rejects.toThrow("SPREADSHEET_CELL_MISSING");
+      const captured = viewResult(await session.execute({ kind: "capture" }));
+      expect(captured.pending).toEqual(["pending-on-deleted-row"]);
+      expect(fullSheet(captured, "Datos").rows[1]).toBe(data.rows[1]);
+      expect(fullSheet(captured, "Datos").cells["1:0"].value).toBe("Local draft");
+      const recovery = await openWithExcel(exportBytes(await session.execute({ kind: "exportRecovery" })));
+      expect(recovery.getWorksheet("Datos")?.getCell("A2").value).toBe("Local draft");
+    }
+
+    await session.execute({ kind: "discard" });
+    await session.execute({ kind: "synchronize", state });
+    const afterDiscard = viewResult(await session.execute({ kind: "capture" }));
+    expect(afterDiscard.pending).toEqual([]);
+    expect(fullSheet(afterDiscard, "Datos").rows).not.toContain(data.rows[1]);
+    expect(fullSheet(afterDiscard, "Datos").cells["1:0"].value).toBe("Pen");
+  });
+
+  it("rolls back earlier updates when a later entry in the same frame fails", async () => {
+    const session = new SpreadsheetWorkerSession();
+    const opened = viewResult(await session.execute({ kind: "open", bytes: await workbookFixture(), collaboration: initialState() }));
+    const data = fullSheet(opened, "Datos");
+    const first: SpreadsheetBatch = { transaction: { id: "frame-first", operations: [
+      { kind: "cell", address: address(data, 0, 0), input: "Remote first" },
+    ] }, media: [] };
+    const invalid: SpreadsheetBatch = { transaction: { id: "frame-invalid", operations: [
+      { kind: "cell", address: { ...address(data, 1, 0), rowId: "missing-row" }, input: "Invalid" },
+    ] }, media: [] };
+    const failed: SpreadsheetSynchronization = { ...initialState(), sequence: 2, updates: [
+      { sequence: 1, batch: first }, { sequence: 2, batch: invalid },
+    ] };
+
+    await expect(session.execute({ kind: "synchronize", state: failed })).rejects.toThrow("SPREADSHEET_CELL_MISSING");
+    const unchanged = viewResult(await session.execute({ kind: "capture" }));
+    expect(unchanged.pending).toEqual([]);
+    expect(fullSheet(unchanged, "Datos").cells["0:0"].value).toBe("Item");
+    await expect(session.execute({ kind: "synchronize", state: failed })).rejects.toThrow("SPREADSHEET_CELL_MISSING");
+
+    const second: SpreadsheetBatch = { transaction: { id: "frame-corrected", operations: [
+      { kind: "cell", address: address(data, 2, 0), input: "Remote second" },
+    ] }, media: [] };
+    await session.execute({ kind: "synchronize", state: { ...initialState(), sequence: 1, updates: [
+      { sequence: 1, batch: first },
+    ] } });
+    await session.execute({ kind: "synchronize", state: { ...initialState(), sequence: 2, updates: [
+      { sequence: 2, batch: second },
+    ] } });
+    const recovered = fullSheet(viewResult(await session.execute({ kind: "capture" })), "Datos");
+    expect(recovered.cells["0:0"].value).toBe("Remote first");
+    expect(recovered.cells["2:0"].value).toBe("Remote second");
+  });
+
+  it("does not acknowledge a pending edit when a later frame entry fails", async () => {
+    const session = new SpreadsheetWorkerSession();
+    const opened = viewResult(await session.execute({ kind: "open", bytes: await workbookFixture(), collaboration: initialState() }));
+    const data = fullSheet(opened, "Datos");
+    const local: SpreadsheetBatch = { transaction: { id: "frame-local-ack", operations: [
+      { kind: "cell", address: address(data, 1, 0), input: "Local value" },
+    ] }, media: [] };
+    const invalid: SpreadsheetBatch = { transaction: { id: "frame-after-ack-invalid", operations: [
+      { kind: "cell", address: { ...address(data, 2, 0), rowId: "missing-row" }, input: "Invalid" },
+    ] }, media: [] };
+    await session.execute({ kind: "apply", batch: local, shared: true });
+    await expect(session.execute({ kind: "synchronize", state: { ...initialState(), sequence: 2, updates: [
+      { sequence: 1, batch: local }, { sequence: 2, batch: invalid },
+    ] } })).rejects.toThrow("SPREADSHEET_CELL_MISSING");
+    const captured = viewResult(await session.execute({ kind: "capture" }));
+    expect(captured.pending).toEqual(["frame-local-ack"]);
+    expect(fullSheet(captured, "Datos").cells["1:0"].value).toBe("Local value");
+
+    const ack = viewResult(await session.execute({ kind: "synchronize", state: { ...initialState(), sequence: 1, updates: [
+      { sequence: 1, batch: local },
+    ] } }));
+    expect(ack.pending).toEqual([]);
+    expect(fullSheet(viewResult(await session.execute({ kind: "capture" })), "Datos").cells["1:0"].value).toBe("Local value");
+  });
+
   it("rejects a new generation while retaining an exportable local draft", async () => {
     const session = new SpreadsheetWorkerSession();
     await session.execute({ kind: "open", bytes: await workbookFixture(), collaboration: initialState() });

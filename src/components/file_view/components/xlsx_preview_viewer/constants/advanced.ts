@@ -68,6 +68,8 @@ export const SPREADSHEET_ADVANCED_LABELS = {
   sheet: "Sheet",
   copy: "Copy",
   localRecovery: "Download recovery copy",
+  recoveryDescription:
+    "A recovery copy may contain pending calculations and the last successful pivot report. Text still being edited must be confirmed or copied separately.",
   deleteSheetDescription: "All content on this sheet will be removed.",
 } as const;
 

@@ -23,9 +23,9 @@ import { encodeBytes } from "./base64.js";
 import { captureWorkbookView } from "./view.js";
 import { readCell } from "./cell.js";
 import { extendAxis, resolveAddress, resolveSheet } from "./identity.js";
-import { WorkbookJournal } from "./journal.js";
+import { WorkbookCheckpoint } from "./checkpoint.js";
 import { workbookCellCount, workbookFormulaCount } from "./budget.js";
-import { assertWorkbookMedia } from "./media.js";
+import { assertWorkbookImageBudget, assertWorkbookMedia } from "./media.js";
 
 import { anchorWorkbookInputOperation } from "../commands/intent.js";
 
@@ -171,10 +171,11 @@ export class SpreadsheetEngine {
       };
     }
     const state = this.state;
-    const journal = new WorkbookJournal(state.workbook);
     const structural = transaction.operations.some((operation) =>
       /^(?:sheet_|axis_)/.test(operation.kind),
     );
+    const checkpoint = new WorkbookCheckpoint(state, structural);
+    const { journal, lengths } = checkpoint;
     if (
       transaction.operations.some(
         (operation) =>
@@ -183,22 +184,8 @@ export class SpreadsheetEngine {
       )
     )
       journal.structure();
-    const sheets = structural ? structuredClone(state.sheets) : undefined;
-    const lengths = state.sheets.map((sheet) => ({
-      sheet,
-      rows: sheet.rows.length,
-      columns: sheet.columns.length,
-      nextRow: sheet.nextRow,
-      nextColumn: sheet.nextColumn,
-    }));
-    const objects = structuredClone(state.objects);
-    const pending = state.calculationPending;
-    const pivotRanges = structuredClone(state.pivotRanges);
-    const pivotReports = new Map(state.pivotReports);
-    const pivotCaches = new Map(state.pivotCaches);
     const cellCount = state.cellCount;
     const formulaCount = state.formulaCount;
-    const context = state.calculationContext;
     try {
       if (transaction.calculationContext) {
         state.calculationContext = transaction.calculationContext;
@@ -244,24 +231,9 @@ export class SpreadsheetEngine {
         : cellCount + journal.cellDelta();
       if (state.cellCount > WORKBOOK_LIMITS.cells)
         throw new Error("SPREADSHEET_WORKBOOK_LIMIT");
+      assertWorkbookImageBudget(state);
     } catch (error) {
-      journal.rollback();
-      if (sheets) state.sheets = sheets;
-      else
-        for (const length of lengths) {
-          length.sheet.rows.length = length.rows;
-          length.sheet.columns.length = length.columns;
-          length.sheet.nextRow = length.nextRow;
-          length.sheet.nextColumn = length.nextColumn;
-        }
-      state.objects = objects;
-      state.pivotRanges = pivotRanges;
-      state.pivotReports = pivotReports;
-      state.pivotCaches = pivotCaches;
-      state.calculationPending = pending;
-      state.cellCount = cellCount;
-      state.formulaCount = formulaCount;
-      state.calculationContext = context;
+      checkpoint.rollback();
       throw error;
     }
     if (journal.structural) {
@@ -331,18 +303,8 @@ export class SpreadsheetEngine {
   }
 
   private async runCalculation(): Promise<void> {
-    const journal = new WorkbookJournal(this.state.workbook);
-    const cellCount = this.state.cellCount;
-    const ranges = structuredClone(this.state.pivotRanges);
-    const reports = new Map(this.state.pivotReports);
-    const caches = new Map(this.state.pivotCaches);
-    const lengths = this.state.sheets.map((sheet) => ({
-      sheet,
-      rows: sheet.rows.length,
-      columns: sheet.columns.length,
-      nextRow: sheet.nextRow,
-      nextColumn: sheet.nextColumn,
-    }));
+    const checkpoint = new WorkbookCheckpoint(this.state);
+    const { journal } = checkpoint;
     try {
       if (this.state.formulaCount) {
         const { WorkbookFormulaRuntime } =
@@ -371,17 +333,7 @@ export class SpreadsheetEngine {
       }
       throw new Error("SPREADSHEET_PIVOT_CALCULATION_CYCLE");
     } catch (error) {
-      journal.rollback();
-      this.state.cellCount = cellCount;
-      this.state.pivotRanges = ranges;
-      this.state.pivotReports = reports;
-      this.state.pivotCaches = caches;
-      for (const length of lengths) {
-        length.sheet.rows.length = length.rows;
-        length.sheet.columns.length = length.columns;
-        length.sheet.nextRow = length.nextRow;
-        length.sheet.nextColumn = length.nextColumn;
-      }
+      checkpoint.rollback();
       this.calculation?.destroy();
       this.calculation = undefined;
       this.state.calculationPending = true;

@@ -1,5 +1,39 @@
 import type { WorkbookMedia } from "../domain/types.js";
 import { WORKBOOK_LIMITS } from "../domain/limits.js";
+import type { EngineState } from "../domain/state.js";
+import type { WorkbookParts } from "../package/zip.js";
+
+export function assertWorkbookImagePartsBudget(parts: WorkbookParts): void {
+  let count = 0;
+  let bytes = 0;
+  for (const [name, data] of parts) {
+    if (!/^xl\/media\//i.test(name)) continue;
+    count++;
+    bytes += data.length;
+  }
+  if (
+    count > WORKBOOK_LIMITS.imageParts ||
+    bytes > WORKBOOK_LIMITS.totalMediaBytes
+  )
+    throw new Error("SPREADSHEET_IMAGE_LIMIT");
+}
+
+export function assertWorkbookImageBudget(state: EngineState): void {
+  const referenced = new Set(
+    state.objects.images.map((image) => image.mediaId),
+  );
+  let bytes = 0;
+  for (const id of referenced) {
+    const media = state.media.get(id);
+    if (!media) throw new Error("SPREADSHEET_MEDIA_MISSING");
+    bytes += media.bytes.length;
+  }
+  if (
+    referenced.size > WORKBOOK_LIMITS.imageParts ||
+    bytes > WORKBOOK_LIMITS.totalMediaBytes
+  )
+    throw new Error("SPREADSHEET_IMAGE_LIMIT");
+}
 
 export function workbookMediaSize(media: WorkbookMedia): {
   width: number;

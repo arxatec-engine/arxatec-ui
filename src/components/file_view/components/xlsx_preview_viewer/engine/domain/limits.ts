@@ -10,6 +10,8 @@ export const WORKBOOK_LIMITS = {
   transactionOperations: 1_000,
   inputLength: 32_767,
   objects: 100,
+  imageParts: 40,
+  totalMediaBytes: 32 * 1024 * 1024,
   pivotSourceCells: 100_000,
   mediaBytes: 5 * 1024 * 1024,
 } as const;

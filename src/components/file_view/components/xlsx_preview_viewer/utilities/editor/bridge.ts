@@ -17,6 +17,7 @@ export class SpreadsheetEditorBridge {
   private unsubscribe?: () => void;
   private outgoing = Promise.resolve();
   private blocked = false;
+  private failure?: Error;
   private draftDirty = false;
   private readonly requests = new Set<Promise<unknown>>();
   private readonly callbacks: () => FileXlsxDocumentEditorProps;
@@ -43,6 +44,7 @@ export class SpreadsheetEditorBridge {
       opening = ++this.opening;
     this.closed = false;
     this.blocked = false;
+    this.failure = undefined;
     this.store.activate();
     try {
       if (
@@ -72,7 +74,7 @@ export class SpreadsheetEditorBridge {
         );
       });
       this.store.publish({ ready: true });
-      this.callbacks().onReady?.(true);
+      this.store.notify(() => this.callbacks().onReady?.(true));
     } catch (error) {
       if (!this.closed && !signal.aborted && opening === this.opening)
         this.store.fail(error);
@@ -105,31 +107,38 @@ export class SpreadsheetEditorBridge {
   }
   private block(error: unknown): void {
     this.blocked = true;
+    this.failure =
+      error instanceof Error ? error : new Error("SPREADSHEET_SYNC_FAILED");
     this.store.reportError(error);
-    this.callbacks().collaboration?.onError?.(error);
+    this.store.notify(() => this.callbacks().collaboration?.onError?.(error));
   }
   setDraft(dirty: boolean): void {
     this.draftDirty = dirty;
     this.notifyBusy();
   }
   private notifyBusy(): void {
-    this.callbacks().collaboration?.onBusyChange?.(
-      this.draftDirty || this.requests.size > 0,
+    this.store.notify(() =>
+      this.callbacks().collaboration?.onBusyChange?.(
+        this.draftDirty || this.requests.size > 0,
+      ),
     );
   }
   execute(command: SpreadsheetEngineCommand): Promise<boolean> {
     if (!this.canEdit()) return Promise.resolve(false);
     const opening = this.opening;
     this.store.changed();
+    let accepted = false;
     const request = this.client!.request(command)
       .then((result) => {
         if (this.closed || opening !== this.opening) return false;
+        accepted = true;
         this.receive(result);
         return true;
       })
       .catch(async (cause: unknown) => {
         if (this.closed || opening !== this.opening) return false;
         this.store.reportError(cause);
+        if (accepted) this.block(cause);
         if (this.client) {
           try {
             this.receive(await this.client.request({ kind: "capture" }));
@@ -137,14 +146,15 @@ export class SpreadsheetEditorBridge {
             this.store.fail(failure);
           }
         }
-        return false;
+        return accepted;
       });
     this.requests.add(request);
     this.notifyBusy();
-    void request.finally(() => {
+    const finished = () => {
       this.requests.delete(request);
       this.notifyBusy();
-    });
+    };
+    void request.then(finished, finished);
     return request;
   }
   async save(recovery: boolean): Promise<Uint8Array<ArrayBuffer>> {
@@ -160,6 +170,9 @@ export class SpreadsheetEditorBridge {
   async flush(): Promise<void> {
     await Promise.all(this.requests);
     await this.outgoing;
+    if (this.failure) throw this.failure;
+    if (this.draftDirty || this.store.snapshot().pending.length)
+      throw new Error("SPREADSHEET_CHANGES_PENDING");
   }
   destroy(): void {
     this.closed = true;
