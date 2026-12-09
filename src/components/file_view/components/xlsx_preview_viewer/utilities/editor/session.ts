@@ -40,6 +40,8 @@ export class SpreadsheetEditorSession {
     this.store.notify(observer);
   }
   setDraft(dirty: boolean): void {
+    if (this.store.snapshot().draftDirty !== dirty)
+      this.store.publish({ draftDirty: dirty });
     this.bridge.setDraft(dirty);
   }
   beginCell = (

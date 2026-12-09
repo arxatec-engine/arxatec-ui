@@ -99,6 +99,19 @@ function GridHarness({ props, onHandle, showGrid, showFormula = false }: {
   </SpreadsheetEditingContext.Provider>;
 }
 
+function StandaloneDraftOwners({ file }: { file: File }) {
+  const editor = useSpreadsheetEditor({ file });
+  const [owner] = useState(() => ({}));
+  const [otherOwner] = useState(() => ({}));
+  if (!editor.workbook || !editor.controller) return <span>Loading</span>;
+  const controller = editor.controller;
+  return <>
+    <button onClick={() => controller.registerDraft(() => true, true, owner)}>Register dirty draft</button>
+    <button onClick={() => controller.registerDraft(null, false, owner)}>Clear draft</button>
+    <button disabled={!controller.canRegisterDraft?.(otherOwner)}>Other owner</button>
+  </>;
+}
+
 function setup(grid = false, initialValue: string | number = "Before", showFormula = false) {
   const local = deferred<void>();
   const remote = deferred<void>();
@@ -171,6 +184,23 @@ function setup(grid = false, initialValue: string | number = "Before", showFormu
 afterEach(() => vi.restoreAllMocks());
 
 describe("cell draft and worker acceptance", () => {
+  it("reacts to standalone draft ownership without an edit or projection change", async () => {
+    const request = vi.fn(async () => view(false, [], 12));
+    vi.spyOn(SpreadsheetWorkerClient, "create").mockResolvedValue({ request, destroy: vi.fn() } as unknown as SpreadsheetWorkerClient);
+    const file = new File(["xlsx"], "standalone.xlsx");
+    Object.defineProperty(file, "arrayBuffer", { value: async () => new Uint8Array([1]).buffer });
+    render(<StandaloneDraftOwners file={file} />);
+    const otherOwner = await screen.findByRole("button", { name: "Other owner" });
+    expect(otherOwner).toBeEnabled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Register dirty draft" }));
+    expect(otherOwner).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Clear draft" }));
+    expect(otherOwner).toBeEnabled();
+    expect(request).toHaveBeenCalledOnce();
+    expect(request).toHaveBeenCalledWith(expect.objectContaining({ kind: "open" }));
+  });
+
   it.each([
     { result: "false", editable: true, dirty: false },
     { result: "false", editable: false, dirty: true },

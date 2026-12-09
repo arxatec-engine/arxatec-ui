@@ -11,6 +11,7 @@ export interface SpreadsheetEditorSnapshot {
   ready: boolean;
   revision: number;
   pending: string[];
+  draftDirty: boolean;
   error?: Error;
   editError: boolean;
   editFailure?: Error;
@@ -24,6 +25,7 @@ export class SpreadsheetEditorStore {
     ready: false,
     revision: 0,
     pending: [],
+    draftDirty: false,
     editError: false,
   };
   private active = true;
