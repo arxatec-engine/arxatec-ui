@@ -11,6 +11,7 @@ export type FileSpreadsheetConverter = (
 ) => Promise<Blob>;
 
 export type FileXlsxPreviewViewerProps = {
+  appearance?: import("../contexts/appearance").SpreadsheetAppearance;
   sourceId?: string;
   revision?: string;
   renderToolbar?: SpreadsheetToolbarRenderer;
@@ -72,6 +73,7 @@ export interface SpreadsheetWorkbook {
 }
 
 export interface SpreadsheetToolbarControls {
+  searchControl?: ReactNode;
   scale: number;
   setScale: (scale: number) => void;
   onDownload?: () => void;
@@ -108,7 +110,22 @@ export type SpreadsheetWorkerResult =
   | { error: string; workbook?: never };
 
 export interface FileXlsxPreviewViewerLabels {
+  zoom?: string;
+  copyAction?: string;
   toolbar: string;
+  formula?: string;
+  search?: string;
+  searchPlaceholder?: string;
+  previousMatch?: string;
+  nextMatch?: string;
+  noMatches?: string;
+  closeSearch?: string;
+  cellAddress?: string;
+  previousSheet?: string;
+  nextSheet?: string;
+  cell?: string;
+  cancelEdit?: string;
+  confirmEdit?: string;
   errorTitle: string;
   errorDescription: string;
   retry: string;
@@ -128,6 +145,7 @@ export interface FileXlsxPreviewViewerLabels {
 }
 
 export interface SpreadsheetGridProps {
+  navigationTarget?: SpreadsheetPosition;
   sheet: SpreadsheetSheet;
   scale: number;
   selection: SpreadsheetSelection | null;

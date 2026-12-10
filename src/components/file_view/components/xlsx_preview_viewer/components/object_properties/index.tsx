@@ -3,7 +3,8 @@ import { Ellipsis } from "lucide-react";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { Label } from "@/components/label";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
+import { Popover, PopoverTrigger } from "@/components/popover";
+import { SpreadsheetPopoverContent as PopoverContent } from "../popover_content";
 import { useSpreadsheetAdvanced } from "../../contexts/advanced";
 import type {
   WorkbookChart,

@@ -17,9 +17,11 @@ export const SpreadsheetLayoutToolbar = ({ sheet, selection }: Props) => {
   const range = selection ? selectionRange(selection, sheet.merges) : null;
   if (!editor) return null;
   return (
-    <div className="flex min-h-28 items-stretch">
+    <div data-slot="spreadsheet-layout-toolbar" className="flex items-stretch">
       {advanced && (
-        <SpreadsheetRibbonGroup label={advanced.labels.dimensions}>
+        <SpreadsheetRibbonGroup
+          label={advanced.labels.structure ?? advanced.labels.dimensions}
+        >
           <SpreadsheetStructureControls sheet={sheet} selection={selection} />
         </SpreadsheetRibbonGroup>
       )}

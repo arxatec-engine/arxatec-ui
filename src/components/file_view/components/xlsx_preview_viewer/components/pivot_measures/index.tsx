@@ -1,11 +1,11 @@
 import { Label } from "@/components/label";
 import {
   Select,
-  SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@/components/select";
+import { SpreadsheetSelectContent as SelectContent } from "../select_content";
 import type { WorkbookPivot } from "../../engine/domain/types.js";
 import type { SpreadsheetAdvancedLabels } from "../../constants/advanced";
 

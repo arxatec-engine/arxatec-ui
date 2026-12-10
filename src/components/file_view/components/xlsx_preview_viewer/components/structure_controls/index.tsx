@@ -1,12 +1,12 @@
-import { Grid2X2 } from "lucide-react";
+import { ChevronDown, Grid2X2 } from "lucide-react";
 import { Button } from "@/components/button";
 import {
   DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from "@/components/dropdown_menu";
+import { SpreadsheetDropdownMenuContent as DropdownMenuContent } from "../dropdown_content";
 import { useSpreadsheetAdvanced } from "../../contexts/advanced";
 import { selectionRange } from "../../utilities/selection";
 import { buildAxisOperation } from "../../utilities/advanced/axis";
@@ -36,16 +36,20 @@ export const SpreadsheetStructureControls = ({ sheet, selection }: Props) => {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          variant="ghost"
+          variant="outline"
           size="sm"
           disabled={!range}
           aria-label={editor.labels.dimensions ?? editor.labels.fields}
         >
           <Grid2X2 className="size-4" aria-hidden />
           {editor.labels.dimensions}
+          <ChevronDown className="size-3" aria-hidden />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start">
+      <DropdownMenuContent
+        align="start"
+        className="spreadsheet-popover rounded-lg"
+      >
         <DropdownMenuItem onSelect={() => axis("row", false)}>
           {editor.labels.insertRow}
         </DropdownMenuItem>

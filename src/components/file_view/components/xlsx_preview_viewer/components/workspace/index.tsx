@@ -1,3 +1,4 @@
+import "../../styles.css";
 import { useState, type ReactNode } from "react";
 import { TableProperties } from "lucide-react";
 import { StatusMessage } from "@/components/status_message";
@@ -14,6 +15,7 @@ import { SpreadsheetSheetTabs } from "../sheet_tabs";
 import { SpreadsheetToolbar } from "../toolbar";
 import { SpreadsheetRibbon } from "../ribbon";
 import { SpreadsheetFormulaBar } from "../formula_bar";
+import { SpreadsheetFindControl } from "../find_control";
 import { SpreadsheetSheetManager } from "../sheet_manager";
 
 interface Props {
@@ -34,8 +36,15 @@ export const SpreadsheetWorkspace = ({
   className,
 }: Props) => {
   const [scale, setScale] = useState(1);
-  const { sheet, sheets, activeSheet, clipboard, select, navigate } =
-    useSpreadsheetWorkspace(workbook, labels);
+  const {
+    sheet,
+    sheets,
+    activeSheet,
+    clipboard,
+    select,
+    navigate,
+    navigationTarget,
+  } = useSpreadsheetWorkspace(workbook, labels);
   return (
     <SpreadsheetNavigationContext.Provider value={{ navigate }}>
       <div
@@ -49,16 +58,23 @@ export const SpreadsheetWorkspace = ({
         )}
         {sheet && (
           <>
-            <SpreadsheetRibbon sheet={sheet} selection={clipboard.selection} />
+            <SpreadsheetRibbon
+              sheet={sheet}
+              sheetKey={activeSheet}
+              selection={clipboard.selection}
+            />
             <SpreadsheetFormulaBar
               sheet={sheet}
+              sheetKey={activeSheet}
+              labels={labels}
               selection={clipboard.selection}
             />
           </>
         )}
-        <div className="relative min-h-0 flex-1 p-3">
+        <div className="relative min-h-0 flex-1">
           {sheet ? (
             <SpreadsheetGrid
+              navigationTarget={navigationTarget}
               key={activeSheet}
               sheet={sheet}
               scale={scale}
@@ -78,20 +94,36 @@ export const SpreadsheetWorkspace = ({
           )}
         </div>
         {sheet && (
-          <div className="flex shrink-0 items-center border-t">
+          <div data-slot="spreadsheet-footer">
             <SpreadsheetSheetTabs
-              sheets={sheets}
+              sheets={sheets.map((sheet) => ({
+                ...sheet,
+                id: sheet.id ?? String(workbook.sheets.indexOf(sheet)),
+              }))}
               value={activeSheet}
               label={labels.sheets}
               onValueChange={(value) => navigate(value)}
-              className="min-w-0 flex-1 border-t-0"
+              className="min-w-0 max-w-[75%] border-t-0"
             />
-            <SpreadsheetSheetManager sheet={sheet} />
+            <SpreadsheetSheetManager
+              sheet={sheet}
+              selection={clipboard.selection}
+            />
           </div>
         )}
         <SpreadsheetToolbar
           scale={scale}
           setScale={setScale}
+          searchControl={
+            sheet ? (
+              <SpreadsheetFindControl
+                sheet={sheet}
+                sheetKey={activeSheet}
+                labels={labels}
+                iconOnly
+              />
+            ) : undefined
+          }
           clipboard={clipboard}
           labels={labels}
           onDownload={onDownload}

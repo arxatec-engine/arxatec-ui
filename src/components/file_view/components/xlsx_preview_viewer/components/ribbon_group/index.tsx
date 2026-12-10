@@ -13,6 +13,7 @@ export const SpreadsheetRibbonGroup = ({
   className,
 }: Props) => (
   <div
+    data-slot="spreadsheet-ribbon-group"
     role="group"
     aria-label={label}
     className={cn(

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useSpreadsheetNavigation } from "../../contexts/navigation";
 import { useSpreadsheetAdvanced } from "../../contexts/advanced";
 import type { SpreadsheetSheet } from "../../types";
@@ -9,11 +9,14 @@ export const useSheetActions = (sheet: SpreadsheetSheet) => {
   const [action, setAction] = useState<
     "add" | "rename" | "duplicate" | "delete" | null
   >(null);
+  const inFlight = useRef(false);
+  const [submitting, setSubmitting] = useState(false);
   const [name, setName] = useState("");
   const identity = editor?.identities.find(
     (identity) => identity.id === sheet.id,
   );
   const request = (next: NonNullable<typeof action>) => {
+    if (inFlight.current) return;
     let value = sheet.name;
     if (next === "add" || next === "duplicate") {
       const base =
@@ -34,7 +37,10 @@ export const useSheetActions = (sheet: SpreadsheetSheet) => {
     setAction(next);
   };
   const submit = async () => {
-    if (!editor || !identity || editor.readOnly) return;
+    if (!editor || !identity || editor.readOnly || !action || inFlight.current)
+      return;
+    inFlight.current = true;
+    setSubmitting(true);
     const id = crypto.randomUUID();
     const operation =
       action === "add"
@@ -54,13 +60,23 @@ export const useSheetActions = (sheet: SpreadsheetSheet) => {
           : action === "delete"
             ? { kind: "sheet_remove" as const, sheetId: identity.id }
             : { kind: "sheet_rename" as const, sheetId: identity.id, name };
-    if (await editor.apply({ operations: [operation] })) {
-      if (action === "add" || action === "duplicate") navigation?.navigate(id);
-      setAction(null);
+    try {
+      if (await editor.apply({ operations: [operation] })) {
+        if (action === "add" || action === "duplicate")
+          navigation?.navigate(id, undefined, undefined, {
+            allowPending: true,
+          });
+        setAction(null);
+      }
+    } catch (error) {
+      editor.reportError(error);
+    } finally {
+      inFlight.current = false;
+      setSubmitting(false);
     }
   };
   const move = (direction: -1 | 1) => {
-    if (!editor || !identity) return;
+    if (!editor || !identity || editor.readOnly || inFlight.current) return;
     const index = editor.identities.findIndex(
       (sheet) => sheet.id === identity.id,
     );
@@ -82,7 +98,21 @@ export const useSheetActions = (sheet: SpreadsheetSheet) => {
     identity,
     action,
     request,
-    setAction,
+    setAction: (next: typeof action) => {
+      if (!inFlight.current) setAction(next);
+    },
+    submitting,
+    canMoveLeft: Boolean(
+      identity &&
+      editor &&
+      editor.identities.findIndex((entry) => entry.id === identity.id) > 0,
+    ),
+    canMoveRight: Boolean(
+      identity &&
+      editor &&
+      editor.identities.findIndex((entry) => entry.id === identity.id) <
+        editor.identities.length - 1,
+    ),
     name,
     setName,
     submit,

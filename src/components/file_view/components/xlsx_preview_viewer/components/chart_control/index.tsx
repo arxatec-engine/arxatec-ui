@@ -1,12 +1,8 @@
 import { useState } from "react";
 import { ChartNoAxesCombined } from "lucide-react";
 import { Button } from "@/components/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/dialog";
+import { Dialog, DialogHeader, DialogTitle } from "@/components/dialog";
+import { SpreadsheetDialogContent as DialogContent } from "../dialog_content";
 import { useSpreadsheetAdvanced } from "../../contexts/advanced";
 import type { SpreadsheetSelection, SpreadsheetSheet } from "../../types";
 import type { WorkbookChart } from "../../engine/domain/types.js";
@@ -44,7 +40,7 @@ export const SpreadsheetChartControl = ({
           onClick={() => setOpen(true)}
         >
           <ChartNoAxesCombined className="size-5" aria-hidden />
-          {editor.labels.chart}
+          {editor.labels.chartShort ?? editor.labels.chart}
         </Button>
       )}
       <Dialog
@@ -53,7 +49,7 @@ export const SpreadsheetChartControl = ({
           if (!value) close();
         }}
       >
-        <DialogContent>
+        <DialogContent className="spreadsheet-popover">
           <DialogHeader>
             <DialogTitle>{editor.labels.chart}</DialogTitle>
           </DialogHeader>

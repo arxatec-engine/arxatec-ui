@@ -1,5 +1,6 @@
 import { useSpreadsheetAdvanced } from "../../contexts/advanced";
 import type { SpreadsheetSelection, SpreadsheetSheet } from "../../types";
+import { SpreadsheetRibbonGroup } from "../ribbon_group";
 import { SpreadsheetLinkControl } from "../link_control";
 import { SpreadsheetImageControl } from "../image_control";
 import { SpreadsheetChartControl } from "../chart_control";
@@ -15,13 +16,21 @@ export const SpreadsheetAdvancedToolbar = ({ sheet, selection }: Props) => {
   if (!editor || editor.readOnly) return null;
   return (
     <div
-      className="flex min-h-28 items-center gap-2 px-4 py-3"
+      className="flex items-stretch"
       data-slot="spreadsheet-advanced-toolbar"
     >
-      <SpreadsheetLinkControl sheet={sheet} selection={selection} />
-      <SpreadsheetImageControl sheet={sheet} selection={selection} />
-      <SpreadsheetChartControl sheet={sheet} selection={selection} />
-      <SpreadsheetPivotControl sheet={sheet} selection={selection} />
+      <SpreadsheetRibbonGroup label={editor.labels.elements ?? "Elements"}>
+        <div className="flex items-center">
+          <SpreadsheetLinkControl sheet={sheet} selection={selection} />
+          <SpreadsheetImageControl sheet={sheet} selection={selection} />
+        </div>
+      </SpreadsheetRibbonGroup>
+      <SpreadsheetRibbonGroup label={editor.labels.analysis ?? "Analysis"}>
+        <div className="flex items-center">
+          <SpreadsheetChartControl sheet={sheet} selection={selection} />
+          <SpreadsheetPivotControl sheet={sheet} selection={selection} />
+        </div>
+      </SpreadsheetRibbonGroup>
     </div>
   );
 };

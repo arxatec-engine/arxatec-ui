@@ -13,6 +13,7 @@ import { SpreadsheetEditingCell } from "../editing_cell";
 
 export const SpreadsheetGrid = ({
   sheet,
+  navigationTarget,
   scale,
   selection,
   onSelectionChange,
@@ -41,6 +42,7 @@ export const SpreadsheetGrid = ({
     onHandlePointerDown,
   } = useSpreadsheetGrid({
     sheet,
+    navigationTarget,
     scale,
     selection,
     onSelectionChange,
@@ -92,7 +94,7 @@ export const SpreadsheetGrid = ({
           height: rows.total + HEADER_HEIGHT,
         }}
       >
-        <SpreadsheetGridHeader layout={layout} />
+        <SpreadsheetGridHeader layout={layout} selection={selection} />
         {layout.renderedRows.map((rowIndex) => (
           <SpreadsheetGridRow
             key={rows.indices[rowIndex]}

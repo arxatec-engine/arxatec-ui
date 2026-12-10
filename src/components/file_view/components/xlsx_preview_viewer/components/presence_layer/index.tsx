@@ -1,4 +1,5 @@
 import { useSpreadsheetAdvanced } from "../../contexts/advanced";
+import { spreadsheetAxisPosition } from "../../utilities/editor/address";
 import { selectionGeometry } from "../../utilities/grid_layout";
 import type { SpreadsheetGridView } from "../../types";
 
@@ -27,12 +28,32 @@ export const SpreadsheetPresenceLayer = ({ grid }: Props) => {
         )
           return null;
         const rows = [
-          identity.rows.indexOf(selection.anchor.rowId),
-          identity.rows.indexOf(selection.focus.rowId),
+          spreadsheetAxisPosition(
+            identity.rows,
+            identity.nextRow,
+            `seed:${identity.id}:row:`,
+            selection.anchor.rowId,
+          ),
+          spreadsheetAxisPosition(
+            identity.rows,
+            identity.nextRow,
+            `seed:${identity.id}:row:`,
+            selection.focus.rowId,
+          ),
         ];
         const columns = [
-          identity.columns.indexOf(selection.anchor.columnId),
-          identity.columns.indexOf(selection.focus.columnId),
+          spreadsheetAxisPosition(
+            identity.columns,
+            identity.nextColumn,
+            `seed:${identity.id}:column:`,
+            selection.anchor.columnId,
+          ),
+          spreadsheetAxisPosition(
+            identity.columns,
+            identity.nextColumn,
+            `seed:${identity.id}:column:`,
+            selection.focus.columnId,
+          ),
         ];
         if ([...rows, ...columns].some((index) => index < 0)) return null;
         const geometry = selectionGeometry({

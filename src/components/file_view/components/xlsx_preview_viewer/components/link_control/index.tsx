@@ -3,7 +3,8 @@ import { Link } from "lucide-react";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { Label } from "@/components/label";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
+import { Popover, PopoverTrigger } from "@/components/popover";
+import { SpreadsheetPopoverContent as PopoverContent } from "../popover_content";
 import { useSpreadsheetAdvanced } from "../../contexts/advanced";
 import type { SpreadsheetSelection, SpreadsheetSheet } from "../../types";
 
@@ -41,10 +42,13 @@ export const SpreadsheetLinkControl = ({ sheet, selection }: Props) => {
           aria-label={editor.labels.link}
         >
           <Link className="size-5" aria-hidden />
-          {editor.labels.link}
+          {editor.labels.linkShort ?? editor.labels.link}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-80">
+      <PopoverContent
+        align="start"
+        className="spreadsheet-popover w-80 rounded-lg"
+      >
         <form
           className="grid gap-3"
           onSubmit={(event) => {

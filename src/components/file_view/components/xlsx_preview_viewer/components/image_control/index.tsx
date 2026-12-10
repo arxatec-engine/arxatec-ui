@@ -29,7 +29,7 @@ export const SpreadsheetImageControl = ({ sheet, selection }: Props) => {
         onClick={() => input.current?.click()}
       >
         <ImagePlus className="size-5" aria-hidden />
-        {editor.labels.image}
+        {editor.labels.imageShort ?? editor.labels.image}
       </Button>
       <input
         ref={input}

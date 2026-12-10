@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSpreadsheetEditing } from "../../contexts/editing";
-import { spreadsheetInput } from "../../utilities/editing/value";
+import { spreadsheetFormulaInput } from "../../utilities/formula_input";
 import type { SpreadsheetCellDraft } from "../../types/interaction";
 import type { SpreadsheetSelection, SpreadsheetSheet } from "../../types";
 import { registerSpreadsheetDraft } from "../../utilities/editor/register_draft";
@@ -16,7 +16,7 @@ export const useFormulaInput = (
   }, [editor]);
   const row = selection?.focus.row ?? 0,
     column = selection?.focus.column ?? 0;
-  const value = spreadsheetInput(sheet.cells[`${row}:${column}`]);
+  const value = spreadsheetFormulaInput(sheet.cells[`${row}:${column}`]);
   const latestValue = useRef(value);
   useLayoutEffect(() => {
     latestValue.current = value;
@@ -113,6 +113,16 @@ export const useFormulaInput = (
     row,
     column,
     commit,
+    cancel: () => {
+      if (working.current || !editor) return false;
+      dirty.current = false;
+      cell.current = null;
+      original.current = latestValue.current;
+      draft.current = latestValue.current;
+      setInput(latestValue.current);
+      registerSpreadsheetDraft(editor, owner, null, false);
+      return true;
+    },
     focus: () => {
       focused.current = true;
       if (!dirty.current)

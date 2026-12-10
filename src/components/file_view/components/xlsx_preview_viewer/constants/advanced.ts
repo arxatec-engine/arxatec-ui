@@ -1,4 +1,14 @@
+const SPREADSHEET_RIBBON_LABELS = {
+  linkShort: "Link",
+  imageShort: "Image",
+  chartShort: "Chart",
+  pivotShort: "Pivot table",
+  elements: "Elements",
+  analysis: "Analysis",
+  structure: "Structure",
+} as const;
 export const SPREADSHEET_ADVANCED_LABELS = {
+  ...SPREADSHEET_RIBBON_LABELS,
   invalidRange: "Enter a valid cell range.",
   dimensions: "Rows and columns",
   sheets: "Manage sheets",
@@ -74,5 +84,10 @@ export const SPREADSHEET_ADVANCED_LABELS = {
 } as const;
 
 export type SpreadsheetAdvancedLabels = {
-  [Key in keyof typeof SPREADSHEET_ADVANCED_LABELS]: string;
-};
+  [
+    Key in Exclude<
+      keyof typeof SPREADSHEET_ADVANCED_LABELS,
+      keyof typeof SPREADSHEET_RIBBON_LABELS
+    >
+  ]: string;
+} & Partial<{ [Key in keyof typeof SPREADSHEET_RIBBON_LABELS]: string }>;

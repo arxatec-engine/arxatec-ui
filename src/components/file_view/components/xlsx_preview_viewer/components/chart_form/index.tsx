@@ -5,11 +5,11 @@ import { Label } from "@/components/label";
 import { DialogFooter } from "@/components/dialog";
 import {
   Select,
-  SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@/components/select";
+import { SpreadsheetSelectContent as SelectContent } from "../select_content";
 import { useSpreadsheetAdvanced } from "../../contexts/advanced";
 import { selectionRange } from "../../utilities/selection";
 import {

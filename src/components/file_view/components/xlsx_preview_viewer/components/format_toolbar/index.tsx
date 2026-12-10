@@ -27,11 +27,8 @@ export const SpreadsheetFormatToolbar = ({ sheet, selection }: Props) => {
       editor.apply({ kind: "format", sheet: sheet.name, range, format: patch });
   };
   return (
-    <div
-      data-slot="spreadsheet-format-toolbar"
-      className="flex min-h-28 items-stretch"
-    >
-      <SpreadsheetRibbonGroup label={labels.font} className="w-80">
+    <div data-slot="spreadsheet-format-toolbar" className="flex items-stretch">
+      <SpreadsheetRibbonGroup label={labels.font} className="w-[326px]">
         <fieldset disabled={!range} className="min-w-0">
           <SpreadsheetFontControls
             format={format}
@@ -40,7 +37,7 @@ export const SpreadsheetFormatToolbar = ({ sheet, selection }: Props) => {
           />
         </fieldset>
       </SpreadsheetRibbonGroup>
-      <SpreadsheetRibbonGroup label={labels.alignment} className="w-64">
+      <SpreadsheetRibbonGroup label={labels.alignment} className="w-[274px]">
         <fieldset disabled={!range} className="min-w-0">
           <SpreadsheetAlignmentControls
             format={format}
@@ -49,7 +46,7 @@ export const SpreadsheetFormatToolbar = ({ sheet, selection }: Props) => {
           />
         </fieldset>
       </SpreadsheetRibbonGroup>
-      <SpreadsheetRibbonGroup label={labels.numberFormat} className="w-72">
+      <SpreadsheetRibbonGroup label={labels.numberFormat} className="w-[212px]">
         <fieldset disabled={!range} className="min-w-0">
           <SpreadsheetNumberControls
             currencyFormat={editor.currencyFormat}
@@ -60,7 +57,12 @@ export const SpreadsheetFormatToolbar = ({ sheet, selection }: Props) => {
         </fieldset>
       </SpreadsheetRibbonGroup>
       <SpreadsheetRibbonGroup label={labels.cells ?? labels.formatting}>
-        <SpreadsheetCellActions sheet={sheet} range={range} />
+        <SpreadsheetCellActions
+          sheet={sheet}
+          range={range}
+          format={format}
+          onFormat={apply}
+        />
       </SpreadsheetRibbonGroup>
     </div>
   );

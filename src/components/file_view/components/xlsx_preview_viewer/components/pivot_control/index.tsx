@@ -1,12 +1,8 @@
 import { useState } from "react";
 import { TableProperties } from "lucide-react";
 import { Button } from "@/components/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/dialog";
+import { Dialog, DialogHeader, DialogTitle } from "@/components/dialog";
+import { SpreadsheetDialogContent as DialogContent } from "../dialog_content";
 import { useSpreadsheetAdvanced } from "../../contexts/advanced";
 import type { SpreadsheetSelection, SpreadsheetSheet } from "../../types";
 import type { WorkbookPivot } from "../../engine/domain/types.js";
@@ -44,7 +40,7 @@ export const SpreadsheetPivotControl = ({
           onClick={() => setOpen(true)}
         >
           <TableProperties className="size-5" aria-hidden />
-          {editor.labels.pivot}
+          {editor.labels.pivotShort ?? editor.labels.pivot}
         </Button>
       )}
       <Dialog
@@ -53,7 +49,7 @@ export const SpreadsheetPivotControl = ({
           if (!value) close();
         }}
       >
-        <DialogContent className="max-w-2xl max-h-[90dvh] overflow-y-auto">
+        <DialogContent className="spreadsheet-popover max-w-2xl max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editor.labels.pivot}</DialogTitle>
           </DialogHeader>

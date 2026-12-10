@@ -105,18 +105,52 @@ describe("spreadsheet ribbon", () => {
       range: { startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 },
       format: { bold: true },
     });
+    fireEvent.click(screen.getByRole("button", { name: "Wrap text" }));
+    expect(apply).toHaveBeenCalledWith({
+      kind: "format",
+      sheet: "Data",
+      range: { startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 },
+      format: { wrap: true },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Clear values" }));
+    expect(apply).toHaveBeenCalledWith({
+      kind: "clear",
+      sheet: "Data",
+      range: { startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 },
+    });
+  });
+
+  it("keeps inserting links at the selected stable address", async () => {
+    const { applyAdvanced } = setup();
+    selectTab("Insert");
+    fireEvent.click(screen.getByRole("button", { name: /link$/i }));
+    fireEvent.change(screen.getByRole("textbox", { name: "URL" }), {
+      target: { value: "https://example.com" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await waitFor(() => expect(applyAdvanced).toHaveBeenCalledOnce());
+    expect(applyAdvanced).toHaveBeenCalledWith({
+      operations: [{
+        kind: "hyperlink",
+        address: { sheetId: "data", rowId: "r1", columnId: "c1" },
+        url: "https://example.com",
+        text: "Title",
+      }],
+    });
   });
 
   it("lists named insertion actions and sends image bytes at the selected stable address", async () => {
     const { container, applyAdvanced, reportError } = setup();
     selectTab("Insert");
-    for (const name of [
-      "Insert image",
-      "Insert link",
-      "Insert chart",
-      "Insert pivot table",
+    for (const [name, label] of [
+      [/image$/i, SPREADSHEET_ADVANCED_LABELS.imageShort],
+      [/link$/i, SPREADSHEET_ADVANCED_LABELS.linkShort],
+      [/chart$/i, SPREADSHEET_ADVANCED_LABELS.chartShort],
+      [/pivot table$/i, SPREADSHEET_ADVANCED_LABELS.pivotShort],
     ]) {
-      expect(screen.getByRole("button", { name })).toHaveTextContent(name);
+      const button = screen.getByRole("button", { name });
+      expect(button).toBeEnabled();
+      expect(button.textContent?.trim()).toBe(label);
     }
     const bytes = Uint8Array.from(
       atob(
@@ -132,7 +166,7 @@ describe("spreadsheet ribbon", () => {
       container.querySelector<HTMLInputElement>('input[type="file"]');
     expect(input).not.toBeNull();
     const picker = vi.spyOn(input!, "click");
-    fireEvent.click(screen.getByRole("button", { name: "Insert image" }));
+    fireEvent.click(screen.getByRole("button", { name: /image$/i }));
     expect(picker).toHaveBeenCalledOnce();
     fireEvent.change(input!, { target: { files: [file] } });
     await waitFor(() => expect(applyAdvanced).toHaveBeenCalledOnce());
@@ -167,6 +201,16 @@ describe("spreadsheet ribbon", () => {
       index: 0,
       size: 32,
     });
+    const width = screen.getByRole("spinbutton", { name: "Column width" });
+    fireEvent.change(width, { target: { value: "120" } });
+    fireEvent.blur(width);
+    expect(apply).toHaveBeenCalledWith({
+      kind: "dimension",
+      sheet: "Data",
+      axis: "column",
+      index: 0,
+      size: 120,
+    });
     fireEvent.pointerDown(
       screen.getByRole("button", { name: "Rows and columns" }),
       { button: 0, ctrlKey: false },
@@ -179,6 +223,16 @@ describe("spreadsheet ribbon", () => {
           axis: "row",
           sheetId: "data",
         }),
+      ],
+    });
+    fireEvent.pointerDown(
+      screen.getByRole("button", { name: "Rows and columns" }),
+      { button: 0, ctrlKey: false },
+    );
+    fireEvent.click(screen.getByRole("menuitem", { name: "Delete column" }));
+    expect(applyAdvanced).toHaveBeenCalledWith({
+      operations: [
+        { kind: "axis_remove", axis: "column", sheetId: "data", ids: ["c1"] },
       ],
     });
   });

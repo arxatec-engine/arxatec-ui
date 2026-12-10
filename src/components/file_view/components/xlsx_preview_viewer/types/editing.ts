@@ -50,6 +50,11 @@ export interface SpreadsheetEditorHandle {
 
 export interface SpreadsheetEditorLabels extends FileXlsxPreviewViewerLabels {
   ribbon?: string;
+  increaseFontSize?: string;
+  decreaseFontSize?: string;
+  increaseDecimals?: string;
+  decreaseDecimals?: string;
+  compatibility?: string;
   home?: string;
   insert?: string;
   data?: string;
@@ -101,6 +106,7 @@ export interface SpreadsheetEditorLabels extends FileXlsxPreviewViewerLabels {
 }
 
 export interface FileXlsxDocumentEditorProps {
+  appearance?: import("../contexts/appearance").SpreadsheetAppearance;
   file: File;
   toolbarActions?: ReactNode;
   renderToolbar?: SpreadsheetToolbarRenderer;

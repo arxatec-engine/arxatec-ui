@@ -6,6 +6,7 @@ import type {
 } from "../../xlsx_preview_viewer/types";
 
 export interface FileOfficeViewerProps {
+  appearance?: "inherit" | "light";
   className?: string;
   documentLabel?: string;
   url: string;

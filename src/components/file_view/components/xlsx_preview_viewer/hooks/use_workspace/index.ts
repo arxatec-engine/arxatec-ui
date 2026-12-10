@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { spreadsheetAxisPosition } from "../../utilities/editor/address";
 import { useSpreadsheetAdvanced } from "../../contexts/advanced";
 import { useSpreadsheetClipboard } from "../use_spreadsheet_clipboard";
 import type {
@@ -16,6 +17,10 @@ export const useSpreadsheetWorkspace = (
   const sheets = workbook.sheets.filter(
     (sheet) => !sheet.state || sheet.state === "visible",
   );
+  const [navigationTarget, setNavigationTarget] = useState<{
+    row: number;
+    column: number;
+  }>();
   const [requested, setRequested] = useState<string>();
   const key = (sheet: (typeof sheets)[number]) =>
     sheet.id ?? String(workbook.sheets.indexOf(sheet));
@@ -43,26 +48,69 @@ export const useSpreadsheetWorkspace = (
         : null;
     editor?.onSelectionChange?.(anchored.current);
   };
-  const navigate = (id: string, row?: number, column?: number) => {
-    if (!sheets.some((sheet) => key(sheet) === id)) return;
+  const navigate = (
+    id: string,
+    row?: number,
+    column?: number,
+    options?: { allowPending?: boolean },
+  ) => {
+    if (!options?.allowPending && !sheets.some((sheet) => key(sheet) === id))
+      return;
     setRequested(id);
-    anchored.current = null;
     const point =
       row === undefined || column === undefined ? null : { row, column };
-    clipboard.select(point ? { anchor: point, focus: point } : null);
-    editor?.onSelectionChange?.(null);
+    const target = editor?.identities.find((entry) => entry.id === id);
+    const selected = point ? { anchor: point, focus: point } : null;
+    clipboard.select(selected);
+    anchored.current =
+      selected && target && editor
+        ? {
+            anchor: editor.address(
+              target,
+              selected.anchor.row,
+              selected.anchor.column,
+            ),
+            focus: editor.address(
+              target,
+              selected.focus.row,
+              selected.focus.column,
+            ),
+          }
+        : null;
+    setNavigationTarget(point ?? undefined);
+    editor?.onSelectionChange?.(anchored.current);
   };
   useLayoutEffect(() => {
     const selection = anchored.current;
     if (!identity || !selection || selection.anchor.sheetId !== identity.id)
       return;
     const anchor = {
-      row: identity.rows.indexOf(selection.anchor.rowId),
-      column: identity.columns.indexOf(selection.anchor.columnId),
+      row: spreadsheetAxisPosition(
+        identity.rows,
+        identity.nextRow,
+        `seed:${identity.id}:row:`,
+        selection.anchor.rowId,
+      ),
+      column: spreadsheetAxisPosition(
+        identity.columns,
+        identity.nextColumn,
+        `seed:${identity.id}:column:`,
+        selection.anchor.columnId,
+      ),
     };
     const focus = {
-      row: identity.rows.indexOf(selection.focus.rowId),
-      column: identity.columns.indexOf(selection.focus.columnId),
+      row: spreadsheetAxisPosition(
+        identity.rows,
+        identity.nextRow,
+        `seed:${identity.id}:row:`,
+        selection.focus.rowId,
+      ),
+      column: spreadsheetAxisPosition(
+        identity.columns,
+        identity.nextColumn,
+        `seed:${identity.id}:column:`,
+        selection.focus.columnId,
+      ),
     };
     if (
       [anchor.row, anchor.column, focus.row, focus.column].some(
@@ -72,5 +120,13 @@ export const useSpreadsheetWorkspace = (
       return;
     clipboard.select({ anchor, focus });
   }, [identity, clipboard.select]);
-  return { sheet, sheets, activeSheet, clipboard, select, navigate };
+  return {
+    sheet,
+    sheets,
+    activeSheet,
+    clipboard,
+    select,
+    navigate,
+    navigationTarget,
+  };
 };

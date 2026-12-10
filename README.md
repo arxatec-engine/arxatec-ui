@@ -728,13 +728,23 @@ Changing the input `File` starts a new session. `onChange` includes uncommitted
 cell input; `getRevision()` commits that input before returning its revision.
 Closing releases the worker and media URLs.
 
-Editing tools use a three-tab ribbon: Home exposes font, alignment, number
-formats, merge/unmerge and clear; Insert shows named image, link, chart and pivot
-actions; Data groups row/column operations, sorting and dimensions. The ribbon
-scrolls horizontally on narrow screens and disappears in read-only mode. Optional
-`ribbon`, `home`, `insert`, `data` and `cells` labels retain defaults for existing
-consumers. Insertion uses the same anchored worker commands and compatibility
-guards as other edits; the ribbon does not expand the supported workbook profiles.
+The editor uses the compact Home/Insert/Data ribbon. Home exposes font, alignment,
+number precision and cell actions; Insert separates links/images from charts and
+pivots; Data exposes row/column structure and dimensions. Visible captions remain
+localized while descriptive accessible names stay stable. Search and the address
+box navigate the current sheet, including virtual cells, without editing it.
+Navigation retains stable selection identities and publishes real presence when a
+collaboration port exists. Classic read-only previews use their own larger limits;
+core-backed workbooks retain the engine's 20,000×512 address budget.
+
+`appearance="light"` opts into the light spreadsheet surface used by the product's
+reference design, including its portaled controls. The default `"inherit"` keeps
+consumer theme behavior. The viewer, editor and Office adapter accept it. Selection
+uses its own blue accent, independently of the consumer's primary action color.
+Sheet actions keep pending state, reject duplicate submits and navigate only after
+acceptance; accepted creation can await the next projection. Keyboard Escape
+cancels a formula draft and focus can move to its cancel control without saving.
+Literal numeric/boolean/date/formula text retains its explicit input escape.
 
 `toolbarActions` accepts consumer-owned content inside the floating toolbar.
 It replaces the default download action while keeping zoom and selection-copy

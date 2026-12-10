@@ -4,11 +4,13 @@ import { useSpreadsheetEditing } from "../../contexts/editing";
 import type { SpreadsheetSelection, SpreadsheetSheet } from "../../types";
 import { SpreadsheetAdvancedToolbar } from "../advanced_toolbar";
 import { SpreadsheetFormatToolbar } from "../format_toolbar";
+import { SpreadsheetFindControl } from "../find_control";
 import { SpreadsheetLayoutToolbar } from "../layout_toolbar";
 
 interface Props {
   sheet: SpreadsheetSheet;
   selection: SpreadsheetSelection | null;
+  sheetKey?: string;
 }
 
 export const SpreadsheetRibbon = (props: Props) => {
@@ -21,7 +23,7 @@ export const SpreadsheetRibbon = (props: Props) => {
       className="shrink-0 gap-0 border-b bg-muted/10"
       data-slot="spreadsheet-ribbon"
     >
-      <div className="overflow-x-auto border-b px-3">
+      <div data-slot="spreadsheet-ribbon-tabs">
         <TabsList
           aria-label={editor.labels.ribbon ?? "Spreadsheet tools"}
           className="h-10 gap-1 rounded-none bg-transparent p-0"
@@ -47,6 +49,11 @@ export const SpreadsheetRibbon = (props: Props) => {
             {editor.labels.data ?? "Data"}
           </TabsTrigger>
         </TabsList>
+        <SpreadsheetFindControl
+          sheet={props.sheet}
+          sheetKey={props.sheetKey}
+          labels={editor.labels}
+        />
       </div>
       <TabsContent value="home" className="min-w-0 overflow-x-auto">
         <SpreadsheetFormatToolbar {...props} />
