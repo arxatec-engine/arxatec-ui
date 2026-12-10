@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/button";
 
@@ -20,9 +20,11 @@ type Story = StoryObj<typeof meta>;
 function EditableWorkbook({
   advanced = false,
   readOnly = false,
+  toolbarActions,
 }: {
   advanced?: boolean;
   readOnly?: boolean;
+  toolbarActions?: ReactNode;
 }) {
   const editorRef = useRef<SpreadsheetEditorHandle>(null);
   const [file, setFile] = useState<File>();
@@ -74,6 +76,7 @@ function EditableWorkbook({
           ref={editorRef}
           file={file}
           readOnly={readOnly}
+          toolbarActions={toolbarActions}
           onReady={setReady}
           onChange={setRevision}
         />
@@ -88,6 +91,24 @@ export const AdvancedWorkbook: Story = {
 };
 export const AdvancedReadOnly: Story = {
   render: () => <EditableWorkbook advanced readOnly />,
+};
+export const ComposedReadingToolbar: Story = {
+  render: () => (
+    <EditableWorkbook
+      advanced
+      readOnly
+      toolbarActions={
+        <>
+          <span className="px-2 text-xs text-muted-foreground">
+            Modo lectura
+          </span>
+          <Button variant="ghost" size="sm">
+            Acción del consumidor
+          </Button>
+        </>
+      }
+    />
+  ),
 };
 export const UnsupportedWorkbook: Story = {
   args: { file: new File(["invalid"], "Libro.xlsx") },

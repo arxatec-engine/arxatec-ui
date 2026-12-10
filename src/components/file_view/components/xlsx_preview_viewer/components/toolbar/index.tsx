@@ -1,5 +1,5 @@
 import { Check, Copy, Download, ZoomIn, ZoomOut } from "lucide-react";
-import type { Dispatch, SetStateAction } from "react";
+import type { Dispatch, ReactNode, SetStateAction } from "react";
 
 import { Button } from "@/components/button";
 import { cn } from "@/utilities/class";
@@ -19,6 +19,7 @@ interface Props {
   clipboard: ReturnType<typeof useSpreadsheetClipboard>;
   labels: FileXlsxPreviewViewerLabels;
   onDownload: () => void;
+  toolbarActions?: ReactNode;
   className?: string;
 }
 
@@ -28,6 +29,7 @@ export const SpreadsheetToolbar = ({
   clipboard,
   labels,
   onDownload,
+  toolbarActions,
   className,
 }: Props) => {
   const { selection, copyNotice, selectedRange, copySelection } = clipboard;
@@ -95,17 +97,18 @@ export const SpreadsheetToolbar = ({
       <span className="sr-only" aria-live="polite">
         {copyNotice?.message}
       </span>
-      {!editing && (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-8"
-          aria-label={labels.download}
-          onClick={onDownload}
-        >
-          <Download className="size-4" />
-        </Button>
-      )}
+      {toolbarActions ??
+        (!editing && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8"
+            aria-label={labels.download}
+            onClick={onDownload}
+          >
+            <Download className="size-4" />
+          </Button>
+        ))}
     </ViewerFloatingBar>
   );
 };

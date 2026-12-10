@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { TableProperties } from "lucide-react";
 import { StatusMessage } from "@/components/status_message";
 import { cn } from "@/utilities/class";
@@ -20,6 +20,7 @@ interface Props {
   workbook: SpreadsheetWorkbook;
   labels: FileXlsxPreviewViewerLabels;
   onDownload: () => void;
+  toolbarActions?: ReactNode;
   className?: string;
 }
 
@@ -27,6 +28,7 @@ export const SpreadsheetWorkspace = ({
   workbook,
   labels,
   onDownload,
+  toolbarActions,
   className,
 }: Props) => {
   const [scale, setScale] = useState(1);
@@ -98,6 +100,7 @@ export const SpreadsheetWorkspace = ({
           clipboard={clipboard}
           labels={labels}
           onDownload={onDownload}
+          toolbarActions={toolbarActions}
         />
       </div>
     </SpreadsheetNavigationContext.Provider>

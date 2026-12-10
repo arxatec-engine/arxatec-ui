@@ -26,7 +26,10 @@ export const FileXlsxDocumentEditorContent = forwardRef<
     <div
       ref={editor.containerRef}
       data-slot="file-xlsx-document-editor"
-      className={cn("flex h-full min-h-0 flex-1 flex-col", props.className)}
+      className={cn(
+        "relative flex h-full min-h-0 flex-1 flex-col",
+        props.className,
+      )}
     >
       {editor.error ? (
         <FileViewErrorState
@@ -85,6 +88,7 @@ export const FileXlsxDocumentEditorContent = forwardRef<
               workbook={editor.workbook}
               labels={editor.labels}
               onDownload={() => void editor.download()}
+              toolbarActions={props.toolbarActions}
             />
           </SpreadsheetEditingContext.Provider>
         </SpreadsheetAdvancedContext.Provider>

@@ -728,6 +728,12 @@ Changing the input `File` starts a new session. `onChange` includes uncommitted
 cell input; `getRevision()` commits that input before returning its revision.
 Closing releases the worker and media URLs.
 
+`toolbarActions` accepts consumer-owned content inside the floating toolbar.
+It replaces the default download action while keeping zoom and selection-copy
+controls. Applications can compose presence, connection state and editing actions
+without putting authentication or document services into the viewer. Without
+this slot the existing standalone toolbar remains unchanged.
+
 The browser owns a persistent worker for parsing, mutations, formula calculation,
 charts, pivot reports and local export. The main thread renders a virtualized
 projection and applies cell patches. The private portable engine also runs in

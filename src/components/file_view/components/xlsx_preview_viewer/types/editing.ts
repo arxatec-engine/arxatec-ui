@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import type { SpreadsheetAdvancedLabels } from "../constants/advanced";
 import type {
   SpreadsheetCollaboration,
@@ -90,6 +90,7 @@ export interface SpreadsheetEditorLabels extends FileXlsxPreviewViewerLabels {
 
 export interface FileXlsxDocumentEditorProps {
   file: File;
+  toolbarActions?: ReactNode;
   readOnly?: boolean;
   collaboration?: SpreadsheetCollaboration;
   peers?: SpreadsheetPeer[];
