@@ -40,7 +40,7 @@ export const SpreadsheetSheetDialog = ({ actions }: Props) => {
         if (!open) actions.setAction(null);
       }}
     >
-      <DialogContent className="spreadsheet-popover w-[calc(100vw-2rem)] max-w-[434px] gap-4 rounded-xl p-[18px]">
+      <DialogContent className="spreadsheet-sheet-dialog gap-4">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-3">
             <span className="flex size-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600">

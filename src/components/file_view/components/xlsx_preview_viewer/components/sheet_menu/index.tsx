@@ -40,7 +40,7 @@ export const SpreadsheetSheetMenu = ({ actions }: Props) => {
         align="end"
         side="top"
         sideOffset={8}
-        className="spreadsheet-popover w-56 rounded-lg p-1"
+        className="spreadsheet-popover w-[230px] rounded-lg p-1"
       >
         <DropdownMenuLabel className="flex items-center gap-2 px-2 py-1.5 text-[11px] font-normal text-muted-foreground">
           <Grid2X2 className="size-3.5" />

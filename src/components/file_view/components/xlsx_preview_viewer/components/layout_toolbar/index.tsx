@@ -21,11 +21,15 @@ export const SpreadsheetLayoutToolbar = ({ sheet, selection }: Props) => {
       {advanced && (
         <SpreadsheetRibbonGroup
           label={advanced.labels.structure ?? advanced.labels.dimensions}
+          className="w-[188px]"
         >
           <SpreadsheetStructureControls sheet={sheet} selection={selection} />
         </SpreadsheetRibbonGroup>
       )}
-      <SpreadsheetRibbonGroup label={editor.labels.dimensions} className="w-72">
+      <SpreadsheetRibbonGroup
+        label={editor.labels.dimensions}
+        className="w-[288px]"
+      >
         <fieldset disabled={!range} className="min-w-0">
           <SpreadsheetDimensionControls
             labels={editor.labels}
