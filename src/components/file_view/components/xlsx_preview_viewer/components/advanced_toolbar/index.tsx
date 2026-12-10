@@ -1,6 +1,5 @@
 import { useSpreadsheetAdvanced } from "../../contexts/advanced";
 import type { SpreadsheetSelection, SpreadsheetSheet } from "../../types";
-import { SpreadsheetStructureControls } from "../structure_controls";
 import { SpreadsheetLinkControl } from "../link_control";
 import { SpreadsheetImageControl } from "../image_control";
 import { SpreadsheetChartControl } from "../chart_control";
@@ -16,10 +15,9 @@ export const SpreadsheetAdvancedToolbar = ({ sheet, selection }: Props) => {
   if (!editor || editor.readOnly) return null;
   return (
     <div
-      className="flex shrink-0 items-center gap-1 border-b px-3 py-1"
+      className="flex min-h-28 items-center gap-2 px-4 py-3"
       data-slot="spreadsheet-advanced-toolbar"
     >
-      <SpreadsheetStructureControls sheet={sheet} selection={selection} />
       <SpreadsheetLinkControl sheet={sheet} selection={selection} />
       <SpreadsheetImageControl sheet={sheet} selection={selection} />
       <SpreadsheetChartControl sheet={sheet} selection={selection} />

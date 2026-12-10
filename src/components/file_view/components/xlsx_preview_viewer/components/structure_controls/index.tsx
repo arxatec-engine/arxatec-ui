@@ -37,12 +37,12 @@ export const SpreadsheetStructureControls = ({ sheet, selection }: Props) => {
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          size="icon"
-          className="size-8"
+          size="sm"
           disabled={!range}
           aria-label={editor.labels.dimensions ?? editor.labels.fields}
         >
-          <Grid2X2 className="size-4" />
+          <Grid2X2 className="size-4" aria-hidden />
+          {editor.labels.dimensions}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">

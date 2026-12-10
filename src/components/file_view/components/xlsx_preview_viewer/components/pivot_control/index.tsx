@@ -37,13 +37,14 @@ export const SpreadsheetPivotControl = ({
       {!pivot && (
         <Button
           variant="ghost"
-          size="icon"
-          className="size-8"
+          size="sm"
+          className="h-auto min-w-28 flex-col gap-2 px-3 py-2"
           disabled={!selection}
           aria-label={editor.labels.pivot}
           onClick={() => setOpen(true)}
         >
-          <TableProperties className="size-4" />
+          <TableProperties className="size-5" aria-hidden />
+          {editor.labels.pivot}
         </Button>
       )}
       <Dialog

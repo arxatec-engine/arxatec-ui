@@ -12,8 +12,7 @@ import type {
 import { SpreadsheetGrid } from "../spreadsheet_grid";
 import { SpreadsheetSheetTabs } from "../sheet_tabs";
 import { SpreadsheetToolbar } from "../toolbar";
-import { SpreadsheetFormatToolbar } from "../format_toolbar";
-import { SpreadsheetAdvancedToolbar } from "../advanced_toolbar";
+import { SpreadsheetRibbon } from "../ribbon";
 import { SpreadsheetFormulaBar } from "../formula_bar";
 import { SpreadsheetSheetManager } from "../sheet_manager";
 
@@ -50,14 +49,7 @@ export const SpreadsheetWorkspace = ({
         )}
         {sheet && (
           <>
-            <SpreadsheetFormatToolbar
-              sheet={sheet}
-              selection={clipboard.selection}
-            />
-            <SpreadsheetAdvancedToolbar
-              sheet={sheet}
-              selection={clipboard.selection}
-            />
+            <SpreadsheetRibbon sheet={sheet} selection={clipboard.selection} />
             <SpreadsheetFormulaBar
               sheet={sheet}
               selection={clipboard.selection}

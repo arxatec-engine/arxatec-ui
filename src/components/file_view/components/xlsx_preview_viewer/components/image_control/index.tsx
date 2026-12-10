@@ -22,13 +22,14 @@ export const SpreadsheetImageControl = ({ sheet, selection }: Props) => {
     <>
       <Button
         variant="ghost"
-        size="icon"
-        className="size-8"
+        size="sm"
+        className="h-auto min-w-28 flex-col gap-2 px-3 py-2"
         disabled={!selection}
         aria-label={editor.labels.image}
         onClick={() => input.current?.click()}
       >
-        <ImagePlus className="size-4" />
+        <ImagePlus className="size-5" aria-hidden />
+        {editor.labels.image}
       </Button>
       <input
         ref={input}

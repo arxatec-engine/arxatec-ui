@@ -35,12 +35,13 @@ export const SpreadsheetLinkControl = ({ sheet, selection }: Props) => {
       <PopoverTrigger asChild>
         <Button
           variant="ghost"
-          size="icon"
-          className="size-8"
+          size="sm"
+          className="h-auto min-w-28 flex-col gap-2 px-3 py-2"
           disabled={!selection}
           aria-label={editor.labels.link}
         >
-          <Link className="size-4" />
+          <Link className="size-5" aria-hidden />
+          {editor.labels.link}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-80">

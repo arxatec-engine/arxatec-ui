@@ -49,6 +49,11 @@ export interface SpreadsheetEditorHandle {
 }
 
 export interface SpreadsheetEditorLabels extends FileXlsxPreviewViewerLabels {
+  ribbon?: string;
+  home?: string;
+  insert?: string;
+  data?: string;
+  cells?: string;
   editCell: string;
   formatting: string;
   font: string;

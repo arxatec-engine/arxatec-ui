@@ -728,6 +728,14 @@ Changing the input `File` starts a new session. `onChange` includes uncommitted
 cell input; `getRevision()` commits that input before returning its revision.
 Closing releases the worker and media URLs.
 
+Editing tools use a three-tab ribbon: Home exposes font, alignment, number
+formats, merge/unmerge and clear; Insert shows named image, link, chart and pivot
+actions; Data groups row/column operations, sorting and dimensions. The ribbon
+scrolls horizontally on narrow screens and disappears in read-only mode. Optional
+`ribbon`, `home`, `insert`, `data` and `cells` labels retain defaults for existing
+consumers. Insertion uses the same anchored worker commands and compatibility
+guards as other edits; the ribbon does not expand the supported workbook profiles.
+
 `toolbarActions` accepts consumer-owned content inside the floating toolbar.
 It replaces the default download action while keeping zoom and selection-copy
 controls. Applications can compose presence, connection state and editing actions

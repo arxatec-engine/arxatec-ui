@@ -10,6 +10,11 @@ export const SPREADSHEET_EDITOR_LIMITS = {
 
 export const SPREADSHEET_EDITOR_LABELS: SpreadsheetEditorLabels = {
   ...SPREADSHEET_LABELS,
+  ribbon: "Spreadsheet tools",
+  home: "Home",
+  insert: "Insert",
+  data: "Data",
+  cells: "Cells",
   editCell: "Edit cell",
   formatting: "Cell formatting",
   font: "Font",

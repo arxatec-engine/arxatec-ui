@@ -37,13 +37,14 @@ export const SpreadsheetChartControl = ({
       {!chart && (
         <Button
           variant="ghost"
-          size="icon"
-          className="size-8"
+          size="sm"
+          className="h-auto min-w-28 flex-col gap-2 px-3 py-2"
           disabled={!selection}
           aria-label={editor.labels.chart}
           onClick={() => setOpen(true)}
         >
-          <ChartNoAxesCombined className="size-4" />
+          <ChartNoAxesCombined className="size-5" aria-hidden />
+          {editor.labels.chart}
         </Button>
       )}
       <Dialog

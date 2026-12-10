@@ -45,7 +45,7 @@ export const SpreadsheetFontControls = ({
         />
       </label>
     </div>
-    <div className="flex gap-1">
+    <div className="flex flex-wrap items-center gap-1">
       {(
         [
           { key: "bold", Icon: Bold },
