@@ -33,7 +33,7 @@ export const SpreadsheetImageControl = ({ sheet, selection }: Props) => {
       </Button>
       <input
         ref={input}
-        className="sr-only"
+        className="hidden"
         aria-label={editor.labels.image}
         type="file"
         accept="image/png,image/jpeg"
