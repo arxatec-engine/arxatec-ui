@@ -3,6 +3,11 @@ import type { WorkbookParts } from "./zip.js";
 import { partText, setPartText } from "./zip.js";
 import { readXml, writeXml, xmlElements, XML_NS } from "./xml.js";
 import {
+  cloneWorkbookElement,
+  elementChildren,
+  insertWorkbookElement,
+} from "../capabilities/workbook_xml.js";
+import {
   addRelationship,
   readRelationships,
   sheetParts,
@@ -23,15 +28,24 @@ export function preserveWorkbookParts(
       parts.set(name, bytes);
   const original = readXml(partText(state.parts, "xl/workbook.xml"));
   const current = readXml(partText(parts, "xl/workbook.xml"));
-  for (const node of [...Array.from(original.documentElement!.childNodes)]) {
+  for (const node of elementChildren(original.documentElement!)) {
     if (
       node.nodeType !== 1 ||
       !node.localName ||
       xmlElements(current, node.localName).length ||
-      ["pivotCaches", "sheets"].includes(node.localName)
+      [
+        "pivotCaches",
+        "sheets",
+        "AlternateContent",
+        "externalReferences",
+      ].includes(node.localName) ||
+      (node.localName === "definedNames" &&
+        state.features.capabilities.features.some(
+          (feature) => feature.code === "external_workbook_links",
+        ))
     )
       continue;
-    current.documentElement!.appendChild(current.importNode(node, true));
+    insertWorkbookElement(node, cloneWorkbookElement(node, current), current);
   }
   setPartText(parts, "xl/workbook.xml", writeXml(current));
   for (const link of readRelationships(state.parts, "xl/workbook.xml"))
@@ -45,7 +59,7 @@ export function preserveWorkbookParts(
     const source = readXml(partText(state.parts, identity.originalPart));
     const result = readXml(partText(parts, output));
     const links = readRelationships(state.parts, identity.originalPart);
-    for (const node of Array.from(source.documentElement!.childNodes)) {
+    for (const node of elementChildren(source.documentElement!)) {
       if (
         node.nodeType !== 1 ||
         !node.localName ||
@@ -53,7 +67,7 @@ export function preserveWorkbookParts(
         xmlElements(result, node.localName).length
       )
         continue;
-      const copied = result.importNode(node, true);
+      const copied = cloneWorkbookElement(node, result);
       result.documentElement!.appendChild(copied);
     }
     for (const link of links) {
@@ -83,4 +97,5 @@ export function preserveWorkbookParts(
     )
       contentType(parts, name, type);
   }
+  state.features.preserve(state, parts);
 }

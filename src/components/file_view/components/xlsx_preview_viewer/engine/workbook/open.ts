@@ -14,6 +14,9 @@ import { SpreadsheetEngine } from "./engine.js";
 import { workbookCellCount, workbookFormulaCount } from "./budget.js";
 import { decodeBytes } from "./base64.js";
 import { NativeWorkbook } from "./native.js";
+import { externalWorkbookGraph } from "../capabilities/external_graph.js";
+import { cachedExternalFormulaCells } from "../capabilities/external_calculation.js";
+import { unsupportedWorkbookFeature } from "../capabilities/types.js";
 import {
   assertWorkbookImageBudget,
   assertWorkbookImagePartsBudget,
@@ -26,14 +29,23 @@ export async function openSpreadsheet(
   const source = Uint8Array.from(input);
   const parts = await readWorkbookParts(source);
   assertWorkbookImagePartsBudget(parts);
-  assertEditableWorkbookParts(parts);
+  const features = assertEditableWorkbookParts(parts);
   const workbook = new NativeWorkbook();
   await workbook.xlsx.load(source.slice().buffer);
+  const externalNames = new Set(
+    externalWorkbookGraph(features.context).names.map((entry) =>
+      entry.getAttribute("name")?.toLowerCase(),
+    ),
+  );
+  workbook.definedNames.model = workbook.definedNames.model.filter(
+    (entry) => !externalNames.has(entry.name.toLowerCase()),
+  );
   const cellCount = workbookCellCount(workbook);
   const state: EngineState = {
     workbook,
     source,
     parts,
+    features,
     cellCount,
     formulaCount: workbookFormulaCount(workbook),
     sheets: workbook.worksheets.map((sheet) => sheetIdentity(sheet)),
@@ -54,6 +66,12 @@ export async function openSpreadsheet(
     theme: readWorkbookTheme(workbook.model.themes),
   };
   if (!restoreWorkbookMetadata(state)) readWorkbookObjects(state);
+  features.initialize(state);
+  if (
+    (state.objects.charts.length || state.objects.pivots.length) &&
+    cachedExternalFormulaCells(state).size
+  )
+    throw unsupportedWorkbookFeature("external_calculation");
   assertWorkbookImageBudget(state);
   if (
     state.objects.pivots.reduce(

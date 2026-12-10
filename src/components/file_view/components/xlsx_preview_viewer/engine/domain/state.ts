@@ -1,6 +1,7 @@
 import type { PivotData } from "../pivots/data.js";
 import type { PivotReport } from "../pivots/report.js";
 import type { Workbook } from "exceljs";
+import type { WorkbookFeaturePolicy } from "../capabilities/registry.js";
 
 import type { WorkbookParts } from "../package/zip.js";
 import type { EngineSheet } from "../workbook/identity.js";
@@ -15,6 +16,7 @@ import type {
 export interface EngineState {
   workbook: Workbook;
   parts: WorkbookParts;
+  features: WorkbookFeaturePolicy;
   source: Uint8Array<ArrayBuffer>;
   sheets: EngineSheet[];
   objects: WorkbookObjects;

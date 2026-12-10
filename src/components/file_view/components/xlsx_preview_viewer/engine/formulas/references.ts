@@ -5,6 +5,25 @@ import { columnName } from "../package/xml.js";
 export const referencePattern =
   /(?<![\w.])(?:(('(?:[^']|'')*'|[A-Za-z_\u00c0-\uffff][\w.\u00c0-\uffff]*)!))?(\$?[A-Z]{1,3}\$?\d+)(?::(\$?[A-Z]{1,3}\$?\d+))?(?![\w.(])/gi;
 
+function mapLocalFormulaSegments(
+  formula: string,
+  transform: (piece: string) => string,
+): string {
+  return formula
+    .split(/("(?:[^"]|"")*")/)
+    .map((piece, index) =>
+      index % 2
+        ? piece
+        : piece
+            .split(
+              /('(?:[^']|'')*\[[^\]\r\n]+\](?:[^']|'')*'![^,;+*/^&=()\s-]+|\[[^\]\r\n]+\][^,;+*/^&=()\s-]*)/g,
+            )
+            .map((part, position) => (position % 2 ? part : transform(part)))
+            .join(""),
+    )
+    .join("");
+}
+
 export type ReferenceChange =
   | { kind: "rename"; sheet: string; name: string }
   | { kind: "remove"; sheet: string }
@@ -59,45 +78,39 @@ export function transformFormula(
   host: string,
   change: ReferenceChange,
 ): string {
-  const pieces = formula.split(/("(?:[^"]|"")*")/);
-  return pieces
-    .map((piece, position) =>
-      position % 2
-        ? piece
-        : piece.replace(
-            referencePattern,
-            (
-              whole: string,
-              qualifier: string | undefined,
-              named: string | undefined,
-              start: string,
-              end: string | undefined,
-            ) => {
-              const sheet = named
-                ? named.startsWith("'")
-                  ? named.slice(1, -1).replace(/''/g, "'")
-                  : named
-                : host;
-              if (sheet.toLowerCase() !== change.sheet.toLowerCase())
-                return whole;
-              if (change.kind === "remove") return "#REF!";
-              if (change.kind === "rename")
-                return named
-                  ? `'${change.name.replace(/'/g, "''")}'!${start}${end ? `:${end}` : ""}`
-                  : whole;
-              const interval = transformInterval(
-                axisIndex(start, change.axis),
-                axisIndex(end ?? start, change.axis),
-                change.index,
-                change.count,
-                change.remove,
-              );
-              if (!interval) return "#REF!";
-              return `${qualifier ?? ""}${addressAt(start, change.axis, interval[0])}${end ? `:${addressAt(end, change.axis, interval[1])}` : ""}`;
-            },
-          ),
-    )
-    .join("");
+  return mapLocalFormulaSegments(formula, (piece) =>
+    piece.replace(
+      referencePattern,
+      (
+        whole: string,
+        qualifier: string | undefined,
+        named: string | undefined,
+        start: string,
+        end: string | undefined,
+      ) => {
+        const sheet = named
+          ? named.startsWith("'")
+            ? named.slice(1, -1).replace(/''/g, "'")
+            : named
+          : host;
+        if (sheet.toLowerCase() !== change.sheet.toLowerCase()) return whole;
+        if (change.kind === "remove") return "#REF!";
+        if (change.kind === "rename")
+          return named
+            ? `'${change.name.replace(/'/g, "''")}'!${start}${end ? `:${end}` : ""}`
+            : whole;
+        const interval = transformInterval(
+          axisIndex(start, change.axis),
+          axisIndex(end ?? start, change.axis),
+          change.index,
+          change.count,
+          change.remove,
+        );
+        if (!interval) return "#REF!";
+        return `${qualifier ?? ""}${addressAt(start, change.axis, interval[0])}${end ? `:${addressAt(end, change.axis, interval[1])}` : ""}`;
+      },
+    ),
+  );
 }
 
 export function transformWorkbookReferences(
@@ -113,7 +126,7 @@ export function transformWorkbookReferences(
         const next = transformFormula(previous, sheet.name, change);
         if (next !== previous) {
           before(sheet.id, Number(cell.row) - 1, Number(cell.col) - 1);
-          cell.value = { formula: next };
+          cell.value = { formula: next, result: cell.result };
         }
       }),
     ),
@@ -138,22 +151,16 @@ export function translateFormula(
       ? "#REF!"
       : `${match[1]}${columnName(column)}${match[3]}${row + 1}`;
   };
-  return formula
-    .split(/("(?:[^"]|"")*")/)
-    .map((piece, index) =>
-      index % 2
-        ? piece
-        : piece.replace(
-            referencePattern,
-            (
-              _whole: string,
-              qualifier: string | undefined,
-              _sheet: string | undefined,
-              start: string,
-              end: string | undefined,
-            ) =>
-              `${qualifier ?? ""}${move(start)}${end ? `:${move(end)}` : ""}`,
-          ),
-    )
-    .join("");
+  return mapLocalFormulaSegments(formula, (piece) =>
+    piece.replace(
+      referencePattern,
+      (
+        _whole: string,
+        qualifier: string | undefined,
+        _sheet: string | undefined,
+        start: string,
+        end: string | undefined,
+      ) => `${qualifier ?? ""}${move(start)}${end ? `:${move(end)}` : ""}`,
+    ),
+  );
 }

@@ -928,3 +928,22 @@ They compose the general controls provided by this package, and their screen
 changes are delivered with the application. Icons, thumbnail presentation, shared
 explorer primitives and generic file viewers remain in this kit.
 The `Calendar` date-picker primitive remains part of this kit.
+
+### Local 1.2 workbook compatibility and reading controls
+
+The editor and read-only XLSX viewer accept
+`renderToolbar({ scale, setScale, onDownload })` for application-owned reading
+controls. It replaces the default floating controls while native keyboard cell
+copy remains available. `toolbarActions` retains its existing additive behavior.
+URL previews accept a logical `sourceId` and optional `revision`. A rotated URL
+revalidates bytes without reparsing identical content or remounting the workspace;
+changed content, file identity, access failures and aborted requests remain distinct.
+
+The [portable core](src/components/file_view/components/xlsx_preview_viewer/engine/README.md)
+uses compiled compatibility profiles for workbook location metadata, externalBook
+links/names and simple native shape/picture preservation. External data is never
+fetched. Affected formulas keep typed caches and report pending external
+calculation; shapes remain in downloads but are not drawn in the grid.
+`onUnsupportedFeature` provides typed operation diagnostics. Unknown MC content,
+macros and unsupported transformations remain blocked. This candidate is local;
+these contracts do not update a registry consumer by themselves.

@@ -6,6 +6,10 @@ export type {
   FileXlsxPreviewViewerProps,
   FileSpreadsheetConverter,
   FileXlsxPreviewViewerLabels,
+  SpreadsheetToolbarControls,
+  SpreadsheetToolbarRenderer,
+  WorkbookCapabilities,
+  WorkbookFeatureCode,
   FileXlsxDocumentEditorProps,
   SpreadsheetEditorHandle,
   SpreadsheetEditorLabels,
@@ -26,3 +30,8 @@ export type {
 } from "../components/file_view/components/xlsx_preview_viewer";
 
 export { parseWorkbookTransaction } from "../components/file_view/components/xlsx_preview_viewer/utilities/editor/parse_transaction";
+export {
+  SpreadsheetFeatureError,
+  parseWorkbookCapabilities,
+  spreadsheetFeatureFailure,
+} from "../components/file_view/components/xlsx_preview_viewer/engine/capabilities/types.js";

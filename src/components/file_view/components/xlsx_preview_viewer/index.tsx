@@ -12,7 +12,14 @@ export type {
   FileXlsxPreviewViewerProps,
   FileSpreadsheetConverter,
   FileXlsxPreviewViewerLabels,
+  SpreadsheetToolbarControls,
+  SpreadsheetToolbarRenderer,
 } from "./types";
+
+export type {
+  WorkbookCapabilities,
+  WorkbookFeatureCode,
+} from "./engine/capabilities/types.js";
 
 export { FileXlsxDocumentEditor } from "./components/document_editor";
 export type {

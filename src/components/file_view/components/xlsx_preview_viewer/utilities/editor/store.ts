@@ -1,5 +1,6 @@
 import type { FileXlsxDocumentEditorProps } from "../../types/editing";
 import type { SpreadsheetEngineResult } from "../../types/engine";
+import { spreadsheetFeatureFailure } from "../../engine/capabilities/types.js";
 import {
   projectSpreadsheetView,
   type SpreadsheetProjection,
@@ -94,6 +95,11 @@ export class SpreadsheetEditorStore {
     );
   }
   reportError = (error: unknown): void => {
+    const capabilities = spreadsheetFeatureFailure(error);
+    if (capabilities) {
+      this.notify(() => this.callbacks().onUnsupportedFeature?.(capabilities));
+      return;
+    }
     this.publish({
       editError: true,
       editFailure:

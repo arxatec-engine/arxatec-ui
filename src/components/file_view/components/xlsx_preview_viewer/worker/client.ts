@@ -4,6 +4,10 @@ import type {
   SpreadsheetEngineReply,
   SpreadsheetEngineResult,
 } from "../types/engine";
+import {
+  SpreadsheetFeatureError,
+  workbookCapabilitiesSchema,
+} from "../engine/capabilities/types.js";
 
 export class SpreadsheetWorkerClient {
   private id = 0;
@@ -27,7 +31,16 @@ export class SpreadsheetWorkerClient {
       clearTimeout(request.timer);
       this.requests.delete(event.data.id);
       if (event.data.result) request.resolve(event.data.result);
-      else request.reject(new Error(event.data.error));
+      else {
+        const capabilities = workbookCapabilitiesSchema.safeParse(
+          event.data.capabilities,
+        );
+        request.reject(
+          capabilities.success
+            ? new SpreadsheetFeatureError(capabilities.data)
+            : new Error(event.data.error),
+        );
+      }
     };
     worker.onerror = () => this.destroy(new Error("SPREADSHEET_ENGINE_FAILED"));
     worker.onmessageerror = () =>

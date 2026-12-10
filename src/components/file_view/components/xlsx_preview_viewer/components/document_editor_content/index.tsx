@@ -76,19 +76,39 @@ export const FileXlsxDocumentEditorContent = forwardRef<
                 </Button>
               </div>
             )}
-            {editor.workbook.calculationPending && !editor.calculationError && (
+            {editor.workbook.capabilities?.features.some(
+              (feature) =>
+                feature.code === "drawing_shapes" &&
+                feature.support === "preserved",
+            ) && (
               <p
                 role="status"
                 className="shrink-0 px-3 py-1 text-xs text-muted-foreground"
               >
-                {editor.labels.calculationPending}
+                {editor.labels.preservedDrawingNotice}
               </p>
             )}
+            {(editor.workbook.calculationPending ||
+              editor.workbook.capabilities?.calculation ===
+                "cached_external") &&
+              !editor.calculationError && (
+                <p
+                  role="status"
+                  className="shrink-0 px-3 py-1 text-xs text-muted-foreground"
+                >
+                  {editor.workbook.capabilities?.calculation ===
+                  "cached_external"
+                    ? (editor.labels.externalCalculationPending ??
+                      editor.labels.calculationPending)
+                    : editor.labels.calculationPending}
+                </p>
+              )}
             <SpreadsheetWorkspace
               workbook={editor.workbook}
               labels={editor.labels}
               onDownload={() => void editor.download()}
               toolbarActions={props.toolbarActions}
+              renderToolbar={props.renderToolbar}
             />
           </SpreadsheetEditingContext.Provider>
         </SpreadsheetAdvancedContext.Provider>

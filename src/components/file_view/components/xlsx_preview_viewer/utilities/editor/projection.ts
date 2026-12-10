@@ -68,6 +68,7 @@ export function projectSpreadsheetView(
     );
     return {
       workbook: {
+        capabilities: update.full.capabilities,
         basic: false,
         sheets,
         calculationPending: update.calculationPending,

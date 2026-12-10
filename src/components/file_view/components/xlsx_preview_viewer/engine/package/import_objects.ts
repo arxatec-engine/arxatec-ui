@@ -6,6 +6,8 @@ import { readXml, xmlElements, XML_NS } from "./xml.js";
 import { partText } from "./zip.js";
 import { readRelationships, relationshipTarget } from "./relationships.js";
 import { importChart } from "./import_charts.js";
+import { elementChildren } from "../capabilities/workbook_xml.js";
+import { isPreservedDrawingShape } from "../capabilities/drawing_graph.js";
 import { importPivot } from "./import_pivots.js";
 
 export function readWorkbookObjects(state: EngineState): void {
@@ -20,10 +22,15 @@ export function readWorkbookObjects(state: EngineState): void {
       if (!relationship.type.endsWith("/drawing")) continue;
       const document = readXml(partText(state.parts, part));
       const links = readRelationships(state.parts, part);
-      for (const anchor of [
-        ...xmlElements(document, "oneCellAnchor"),
-        ...xmlElements(document, "twoCellAnchor"),
-      ]) {
+      for (const [index, anchor] of elementChildren(
+        document.documentElement!,
+      ).entries()) {
+        if (isPreservedDrawingShape(state.features.context, part, index))
+          continue;
+        if (
+          !["oneCellAnchor", "twoCellAnchor"].includes(anchor.localName ?? "")
+        )
+          throw new Error("SPREADSHEET_DRAWING_UNSUPPORTED");
         const from = xmlElements(anchor, "from")[0];
         const row = Number(from && xmlElements(from, "row")[0]?.textContent);
         const column = Number(from && xmlElements(from, "col")[0]?.textContent);

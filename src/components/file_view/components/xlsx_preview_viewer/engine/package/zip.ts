@@ -61,10 +61,9 @@ function zipDirectory(bytes: Uint8Array): Map<string, ZipEntry> {
       name.startsWith("/") ||
       name.includes("\\") ||
       name.includes("\0") ||
-      name.split("/").includes("..") ||
-      /(?:vbaProject|activeX|embeddings|externalLinks)/i.test(name)
+      name.split("/").includes("..")
     )
-      throw new Error("SPREADSHEET_FEATURE_UNSUPPORTED");
+      throw new Error("SPREADSHEET_PACKAGE_INVALID");
     const method = view.getUint16(offset + 10, true);
     if (method !== 0 && method !== 8)
       throw new Error("SPREADSHEET_PACKAGE_UNSUPPORTED");

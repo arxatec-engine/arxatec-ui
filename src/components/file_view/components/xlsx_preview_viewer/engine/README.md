@@ -111,3 +111,41 @@ idempotence, structural intent, formula replay, native relationships and pivot
 recovery. Platform's synthetic core/LibreOffice fixtures independently inspect
 ZIP CRCs, native objects and recalculated caches. Those checks do not certify
 universal Excel fidelity or production throughput.
+
+## Compatibility profiles and external calculation
+
+`inspectSpreadsheetCapabilities` reports package profiles; full opening also
+validates the native model and objects. Corruption and resource limits remain
+errors. `SpreadsheetFeatureError` carries a closed capability report without
+paths, URLs, XML or cell contents. New support belongs in a compiled profile
+with inspection, operation policy and preservation hooks. Profiles never fetch
+code or external resources.
+
+The location profile admits only workbook-level MC Choice blocks containing
+Microsoft `absPath`. Namespace aliases and multiple siblings keep their bindings
+and relative position. Unknown Choice/Fallback content remains unsupported.
+
+External links preserve ordered externalReferences, remapped relationship IDs,
+externalBook parts/relationships/content types and every original defined name
+with its attributes and sheet scope. Targets remain opaque and are never opened.
+Names stay outside ExcelJS's lossy name model. Formulas depending on those names,
+links or downstream references retain typed cached results and expose
+`cached_external` and pending status. Missing results remain missing. Dynamic or
+3D dependencies use conservative freezing; independent local formulas can still
+calculate. This status survives replay/export/reopen and is separate from
+calculation progress/errors, durable ACK and checkpoint materialization.
+
+Opaque name expressions/extensions, formula sort/duplication and transitions of
+existing formulas into externally pending calculation are rejected atomically
+where deterministic replay cannot be guaranteed. Safe local edits and isolated
+new external formulas remain available. Cached external values cannot regenerate
+chart/pivot reports until their calculation is supported. Rejections prevent
+browser-only intermediate results from differing after Service replay.
+
+The drawing profile preserves simple native shape/picture groups, including
+stacking order, IDs, crop, offsets and image relationships. It checks the native
+objects against identity metadata and does not resurrect orphan images. Shapes
+are retained in downloads but are not drawn or edited by the grid; a visible
+notice explains this. Transforming affected axes/dimensions or source images,
+changing sheets, and adding charts to those drawings is rejected. Unsupported
+groups, dynamic shapes and ambiguous relationships remain blocked.

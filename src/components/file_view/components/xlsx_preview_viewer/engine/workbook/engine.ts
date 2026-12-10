@@ -28,6 +28,8 @@ import { workbookCellCount, workbookFormulaCount } from "./budget.js";
 import { assertWorkbookImageBudget, assertWorkbookMedia } from "./media.js";
 
 import { anchorWorkbookInputOperation } from "../commands/intent.js";
+import { ExternalCalculationTransition } from "../capabilities/external_transition.js";
+import { cachedExternalFormulaCells } from "../capabilities/external_calculation.js";
 
 export class SpreadsheetEngine {
   private calculation?: import("../formulas/runtime.js").WorkbookFormulaRuntime;
@@ -45,6 +47,9 @@ export class SpreadsheetEngine {
 
   get revision(): number {
     return this.state.revision;
+  }
+  get capabilities() {
+    return structuredClone(this.state.features.capabilities);
   }
   get sheets(): SheetIdentity[] {
     return this.state.sheets.map(({ id, name, state, rows, columns }) => ({
@@ -171,6 +176,27 @@ export class SpreadsheetEngine {
       };
     }
     const state = this.state;
+    const externalTransition =
+      state.features.capabilities.calculation === "cached_external" &&
+      transaction.operations.some(
+        (operation) =>
+          (operation.kind === "cell" && operation.input.startsWith("=")) ||
+          (operation.kind === "paste" &&
+            operation.values.some((row) =>
+              row.some((input) => input.startsWith("=")),
+            )) ||
+          [
+            "sort",
+            "axis_insert",
+            "axis_remove",
+            "sheet_rename",
+            "sheet_remove",
+            "sheet_move",
+            "sheet_duplicate",
+          ].includes(operation.kind),
+      )
+        ? new ExternalCalculationTransition(state)
+        : undefined;
     const structural = transaction.operations.some((operation) =>
       /^(?:sheet_|axis_)/.test(operation.kind),
     );
@@ -194,6 +220,7 @@ export class SpreadsheetEngine {
       let cost = 0;
       for (const source of transaction.operations) {
         const operation = resolveWorkbookOperation(state, source);
+        state.features.assertOperations(state, [operation]);
         const range =
           "range" in operation
             ? operation.range
@@ -223,6 +250,7 @@ export class SpreadsheetEngine {
         )
           throw new Error("SPREADSHEET_OPERATION_UNSUPPORTED");
       }
+      externalTransition?.assertStable(state);
       state.formulaCount = journal.structural
         ? workbookFormulaCount(state.workbook)
         : formulaCount + journal.formulaDelta();
@@ -306,14 +334,16 @@ export class SpreadsheetEngine {
     const checkpoint = new WorkbookCheckpoint(this.state);
     const { journal } = checkpoint;
     try {
-      if (this.state.formulaCount) {
+      const cached = cachedExternalFormulaCells(this.state);
+      const calculateLocal = this.state.formulaCount > cached.size;
+      if (calculateLocal) {
         const { WorkbookFormulaRuntime } =
           await import("../formulas/runtime.js");
         this.calculation ??= new WorkbookFormulaRuntime(this.state);
       }
       const { refreshWorkbookPivots } = await import("../pivots/report.js");
       for (let pass = 0; pass < 8; pass++) {
-        if (this.state.formulaCount) await this.calculation!.calculate(journal);
+        if (calculateLocal) await this.calculation!.calculate(journal);
         if (!refreshWorkbookPivots(this.state, journal)) {
           this.state.cellCount += journal.cellDelta();
           if (this.state.cellCount > WORKBOOK_LIMITS.cells)
@@ -323,7 +353,7 @@ export class SpreadsheetEngine {
               this.state.viewChanges.add(
                 `${location.sheetId}:${location.row}:${location.column}`,
               );
-          this.state.calculationPending = false;
+          this.state.calculationPending = cached.size > 0;
           return;
         }
         for (const location of journal.locations)

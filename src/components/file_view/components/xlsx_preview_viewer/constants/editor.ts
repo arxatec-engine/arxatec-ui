@@ -49,6 +49,10 @@ export const SPREADSHEET_EDITOR_LABELS: SpreadsheetEditorLabels = {
   unmerge: "Unmerge cells",
   clear: "Clear values",
   apply: "Apply",
+  preservedDrawingNotice:
+    "Original shapes are preserved in downloaded copies but are not rendered in this view.",
+  externalCalculationPending:
+    "External formulas retain their last result. Linked workbook data has not been refreshed.",
   calculationPending: "Calculating formulas…",
   editError: "This change could not be applied.",
   unsupported:

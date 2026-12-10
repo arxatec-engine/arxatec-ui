@@ -57,6 +57,7 @@ export const FileXlsxPreviewViewerContent = (
           workbook={workbook}
           labels={labels}
           onDownload={download}
+          renderToolbar={props.renderToolbar}
         />
       )}
     </div>

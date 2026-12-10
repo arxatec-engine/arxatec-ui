@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { FileViewLoadingChangeHandler } from "../../../types";
 import type { SpreadsheetCellFormat } from "./editing";
 import type { SpreadsheetCellEditing } from "./interaction";
+import type { WorkbookCapabilities } from "../engine/capabilities/types.js";
 
 export type FileSpreadsheetConverter = (
   file: File,
@@ -10,6 +11,9 @@ export type FileSpreadsheetConverter = (
 ) => Promise<Blob>;
 
 export type FileXlsxPreviewViewerProps = {
+  sourceId?: string;
+  revision?: string;
+  renderToolbar?: SpreadsheetToolbarRenderer;
   className?: string;
   labels?: Partial<FileXlsxPreviewViewerLabels>;
   fileName?: string;
@@ -61,10 +65,20 @@ export interface SpreadsheetSheet {
 }
 
 export interface SpreadsheetWorkbook {
+  capabilities?: WorkbookCapabilities;
   sheets: SpreadsheetSheet[];
   basic: boolean;
   calculationPending?: boolean;
 }
+
+export interface SpreadsheetToolbarControls {
+  scale: number;
+  setScale: (scale: number) => void;
+  onDownload?: () => void;
+}
+export type SpreadsheetToolbarRenderer = (
+  controls: SpreadsheetToolbarControls,
+) => ReactNode;
 
 export interface SpreadsheetPosition {
   row: number;

@@ -10,7 +10,10 @@ import {
 } from "../../../viewer_floating_bar";
 import { selectionLabel } from "../../utilities/selection";
 import type { useSpreadsheetClipboard } from "../../hooks/use_spreadsheet_clipboard";
-import type { FileXlsxPreviewViewerLabels } from "../../types";
+import type {
+  FileXlsxPreviewViewerLabels,
+  SpreadsheetToolbarRenderer,
+} from "../../types";
 import { useSpreadsheetEditing } from "../../contexts/editing";
 
 interface Props {
@@ -20,6 +23,7 @@ interface Props {
   labels: FileXlsxPreviewViewerLabels;
   onDownload: () => void;
   toolbarActions?: ReactNode;
+  renderToolbar?: SpreadsheetToolbarRenderer;
   className?: string;
 }
 
@@ -30,10 +34,24 @@ export const SpreadsheetToolbar = ({
   labels,
   onDownload,
   toolbarActions,
+  renderToolbar,
   className,
 }: Props) => {
   const { selection, copyNotice, selectedRange, copySelection } = clipboard;
   const editing = useSpreadsheetEditing();
+  if (renderToolbar)
+    return (
+      <>
+        {renderToolbar({
+          scale,
+          onDownload,
+          setScale: (value) => setScale(Math.max(0.5, Math.min(3, value))),
+        })}
+        <span className="sr-only" aria-live="polite">
+          {copyNotice?.message}
+        </span>
+      </>
+    );
   return (
     <ViewerFloatingBar
       ariaLabel={labels.toolbar}

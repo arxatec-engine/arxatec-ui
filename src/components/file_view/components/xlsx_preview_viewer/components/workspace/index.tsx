@@ -7,6 +7,7 @@ import { useSpreadsheetWorkspace } from "../../hooks/use_workspace";
 import type {
   FileXlsxPreviewViewerLabels,
   SpreadsheetWorkbook,
+  SpreadsheetToolbarRenderer,
 } from "../../types";
 import { SpreadsheetGrid } from "../spreadsheet_grid";
 import { SpreadsheetSheetTabs } from "../sheet_tabs";
@@ -21,6 +22,7 @@ interface Props {
   labels: FileXlsxPreviewViewerLabels;
   onDownload: () => void;
   toolbarActions?: ReactNode;
+  renderToolbar?: SpreadsheetToolbarRenderer;
   className?: string;
 }
 
@@ -29,6 +31,7 @@ export const SpreadsheetWorkspace = ({
   labels,
   onDownload,
   toolbarActions,
+  renderToolbar,
   className,
 }: Props) => {
   const [scale, setScale] = useState(1);
@@ -101,6 +104,7 @@ export const SpreadsheetWorkspace = ({
           labels={labels}
           onDownload={onDownload}
           toolbarActions={toolbarActions}
+          renderToolbar={renderToolbar}
         />
       </div>
     </SpreadsheetNavigationContext.Provider>

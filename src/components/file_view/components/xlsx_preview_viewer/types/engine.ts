@@ -2,6 +2,7 @@ import type { WorkbookViewUpdate } from "../engine/domain/view.js";
 import type { WorkbookMedia } from "../engine/domain/types.js";
 import type { WorkbookOperation } from "../engine/domain/operations.js";
 import type { SpreadsheetEdit } from "./editing";
+import type { WorkbookCapabilities } from "../engine/capabilities/types.js";
 import type {
   SpreadsheetBatch,
   SpreadsheetSynchronization,
@@ -36,7 +37,12 @@ export interface SpreadsheetEngineRequest {
 }
 export type SpreadsheetEngineReply =
   | { id: number; result: SpreadsheetEngineResult; error?: never }
-  | { id: number; error: string; result?: never };
+  | {
+      id: number;
+      error: string;
+      capabilities?: WorkbookCapabilities;
+      result?: never;
+    };
 export interface SpreadsheetOperationRequest {
   operations: WorkbookOperation[];
   media?: WorkbookMedia[];

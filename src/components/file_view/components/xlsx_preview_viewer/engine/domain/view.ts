@@ -4,6 +4,7 @@ import type {
   WorkbookCell,
   WorkbookObjects,
 } from "./types.js";
+import type { WorkbookCapabilities } from "../capabilities/types.js";
 
 export interface CellAppearance {
   fontFamily?: string;
@@ -38,6 +39,7 @@ export interface WorkbookSheetView extends SheetIdentity {
   merges: CellRange[];
 }
 export interface WorkbookView {
+  capabilities?: WorkbookCapabilities;
   sheets: WorkbookSheetView[];
   objects: WorkbookObjects;
   calculationPending: boolean;

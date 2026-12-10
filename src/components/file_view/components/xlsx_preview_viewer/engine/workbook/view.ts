@@ -79,6 +79,7 @@ export function captureWorkbookView(state: EngineState): WorkbookViewUpdate {
       return view;
     });
     result.full = {
+      capabilities: structuredClone(state.features.capabilities),
       sheets,
       objects,
       protectedRanges: result.protectedRanges,

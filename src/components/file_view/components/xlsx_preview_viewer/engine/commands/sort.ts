@@ -88,6 +88,7 @@ export function applySortOperation(
       if (cell.formula)
         native.value = {
           formula: translateFormula(cell.formula, target - row.row, 0),
+          result: native.result,
         };
     }
   state.calculationPending = true;

@@ -34,7 +34,8 @@ export async function exportWorkbook(
     sheet.model = model;
   }
   state.workbook = workbook;
-  workbook.calcProperties.fullCalcOnLoad = true;
+  if (state.features.capabilities.calculation === "local")
+    workbook.calcProperties.fullCalcOnLoad = true;
   const parts = await readWorkbookParts(
     Uint8Array.from(new Uint8Array(await workbook.xlsx.writeBuffer())),
   );
@@ -51,6 +52,7 @@ export async function exportWorkbook(
   setPartText(parts, "xl/workbook.xml", writeXml(document));
   const media = writeWorkbookDrawings(state, parts);
   writeWorkbookPivots(state, parts);
+  state.features.finalize(state, parts);
   writeWorkbookMetadata(state, parts, media);
   return writeWorkbookParts(parts);
 }

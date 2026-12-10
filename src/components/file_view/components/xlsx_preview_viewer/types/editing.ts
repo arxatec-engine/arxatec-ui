@@ -1,11 +1,16 @@
 import type { ReactNode, Ref } from "react";
 import type { SpreadsheetAdvancedLabels } from "../constants/advanced";
+import type { WorkbookCapabilities } from "../engine/capabilities/types.js";
 import type {
   SpreadsheetCollaboration,
   SpreadsheetPeer,
 } from "./collaboration";
 
-import type { FileXlsxPreviewViewerLabels, SpreadsheetMerge } from ".";
+import type {
+  FileXlsxPreviewViewerLabels,
+  SpreadsheetMerge,
+  SpreadsheetToolbarRenderer,
+} from ".";
 
 export type { CellFormat as SpreadsheetCellFormat } from "../engine/domain/types.js";
 import type { CellFormat as SpreadsheetCellFormat } from "../engine/domain/types.js";
@@ -84,6 +89,8 @@ export interface SpreadsheetEditorLabels extends FileXlsxPreviewViewerLabels {
   clear: string;
   apply: string;
   calculationPending: string;
+  externalCalculationPending?: string;
+  preservedDrawingNotice?: string;
   editError: string;
   unsupported: string;
 }
@@ -91,6 +98,7 @@ export interface SpreadsheetEditorLabels extends FileXlsxPreviewViewerLabels {
 export interface FileXlsxDocumentEditorProps {
   file: File;
   toolbarActions?: ReactNode;
+  renderToolbar?: SpreadsheetToolbarRenderer;
   readOnly?: boolean;
   collaboration?: SpreadsheetCollaboration;
   peers?: SpreadsheetPeer[];
@@ -103,4 +111,5 @@ export interface FileXlsxDocumentEditorProps {
   onReady?: (ready: boolean) => void;
   onChange?: (revision: number) => void;
   onError?: (error: Error) => void;
+  onUnsupportedFeature?: (capabilities: WorkbookCapabilities) => void;
 }

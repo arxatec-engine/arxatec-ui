@@ -16,7 +16,10 @@ import {
   UniverFormulaEnginePlugin,
 } from "@univerjs/engine-formula";
 import { UniverSheetsPlugin } from "@univerjs/sheets";
-import { TriggerCalculationController, UniverSheetsFormulaPlugin } from "@univerjs/sheets-formula";
+import {
+  TriggerCalculationController,
+  UniverSheetsFormulaPlugin,
+} from "@univerjs/sheets-formula";
 import { UniverSheetsNumfmtPlugin } from "@univerjs/sheets-numfmt";
 import "@univerjs/engine-formula/facade";
 import "@univerjs/sheets/facade";
@@ -26,19 +29,21 @@ import type { Cell, CellErrorValue } from "exceljs";
 import type { WorkbookJournal } from "../workbook/journal.js";
 import type { EngineState } from "../domain/state.js";
 import { contextualFormula, seededValue } from "./context.js";
+import { cachedExternalFormulaCells } from "../capabilities/external_calculation.js";
 
 function formulaCell(
   cell: Cell,
   state: EngineState,
   sheetId: string,
+  cached = false,
 ): ICellData {
   const date1904 = Boolean(state.workbook.properties.date1904);
   const identity = state.sheets.find((sheet) => sheet.id === sheetId)!;
-  if (cell.formula)
+  if (cell.formula && !cached)
     return {
       f: `=${contextualFormula(cell.formula, `${sheetId}:${identity.rows[Number(cell.row) - 1]}:${identity.columns[Number(cell.col) - 1]}`, state.calculationContext, date1904)}`,
     };
-  const value = cell.value;
+  const value = cell.formula && cached ? cell.result : cell.value;
   if (value instanceof Date)
     return {
       v: value.getTime() / 86_400_000 + (date1904 ? 24_107 : 25_569),
@@ -58,6 +63,7 @@ const volatileFormula = /\b(?:NOW|TODAY|RAND|RANDBETWEEN|RANDARRAY)\s*\(/i;
 function workbookData(
   state: EngineState,
   volatileCells: Set<string>,
+  frozen: Set<string>,
 ): Partial<IWorkbookData> {
   const sheets: IWorkbookData["sheets"] = {};
   for (const identity of state.sheets) {
@@ -73,6 +79,7 @@ function workbookData(
           cell,
           state,
           identity.id,
+          frozen.has(`${sheet.id}:${row.number - 1}:${Number(cell.col) - 1}`),
         );
       }),
     );
@@ -134,6 +141,11 @@ export class WorkbookFormulaRuntime {
   private structuralRevision = -1;
   private context = "";
   private readonly volatileCells = new Set<string>();
+  private frozen = new Set<string>();
+  private frozenStamp = "";
+  get pendingExternalCalculation(): boolean {
+    return this.frozen.size > 0;
+  }
   private readonly state: EngineState;
   private journal?: WorkbookJournal;
   private readonly results: { unsubscribe(): void };
@@ -222,7 +234,10 @@ export class WorkbookFormulaRuntime {
             for (const [column, value] of Object.entries(columns ?? {})) {
               if (!value) continue;
               const cell = sheet.getCell(Number(row) + 1, Number(column) + 1);
-              if (cell.formula) {
+              if (
+                cell.formula &&
+                !this.frozen.has(`${sheet.id}:${row}:${column}`)
+              ) {
                 this.journal?.cell(sheet.id, Number(row), Number(column));
                 cell.value = {
                   formula: cell.formula,
@@ -238,17 +253,28 @@ export class WorkbookFormulaRuntime {
     this.journal = journal;
     const state = this.state;
     const context = JSON.stringify(state.calculationContext);
+    const frozen = cachedExternalFormulaCells(state);
+    const frozenStamp = [...frozen].sort().join("|");
     if (
       this.structuralRevision === state.structuralRevision &&
       this.context === context &&
-      !state.dirtyCells.size
+      !state.dirtyCells.size &&
+      frozenStamp === this.frozenStamp
     )
       return;
-    if (this.structuralRevision !== state.structuralRevision) {
+    const changedExternal = frozenStamp !== this.frozenStamp;
+    this.frozen = frozen;
+    this.frozenStamp = frozenStamp;
+    if (
+      this.structuralRevision !== state.structuralRevision ||
+      changedExternal
+    ) {
       const previous = this.api.getWorkbook("arxatec");
       if (previous) this.api.disposeUnit("arxatec");
       this.volatileCells.clear();
-      this.api.createWorkbook(workbookData(state, this.volatileCells));
+      this.api.createWorkbook(
+        workbookData(state, this.volatileCells, this.frozen),
+      );
       this.univer
         .__getInjector()
         .get(IDefinedNamesService)
@@ -291,7 +317,12 @@ export class WorkbookFormulaRuntime {
           .getSheetByName(identity.name)!
           .getRange(row, column, 1, 1)
           .setValue(
-            formulaCell(sheet.getCell(row + 1, column + 1), state, identity.id),
+            formulaCell(
+              sheet.getCell(row + 1, column + 1),
+              state,
+              identity.id,
+              this.frozen.has(key),
+            ),
           );
       }
     }
