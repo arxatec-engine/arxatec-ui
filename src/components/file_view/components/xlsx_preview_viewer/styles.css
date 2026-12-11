@@ -30,6 +30,21 @@
 .arxatec-spreadsheet {
   background: var(--background);
 }
+.arxatec-spreadsheet [data-slot="spreadsheet-object"][data-selected="true"] {
+  outline: 2px solid var(--spreadsheet-selection);
+  z-index: 25;
+}
+.arxatec-spreadsheet [data-slot="spreadsheet-object-resize"] {
+  position: absolute;
+  z-index: 30;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--spreadsheet-selection);
+  background: var(--background);
+  border-radius: 2px;
+  transform: translate(-50%, -50%);
+  touch-action: none;
+}
 .arxatec-spreadsheet [data-slot="button"],
 .spreadsheet-popover [data-slot="button"] {
   font-size: 12px;
@@ -136,6 +151,7 @@
   height: 18px;
 }
 .arxatec-spreadsheet [data-slot="spreadsheet-formula-bar"] {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -143,6 +159,27 @@
   flex-shrink: 0;
   padding: 7px 13px;
   border-bottom: 1px solid var(--border);
+}
+.arxatec-spreadsheet [data-slot="spreadsheet-formula-help"] {
+  position: absolute;
+  z-index: 35;
+  top: calc(100% + 4px);
+  left: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  max-width: calc(100% - 26px);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--foreground) 10%, transparent);
+  font-size: 11px;
+  pointer-events: none;
+}
+.arxatec-spreadsheet [data-slot="spreadsheet-formula-help"][role="alert"] {
+  color: var(--destructive);
 }
 .arxatec-spreadsheet [data-slot="spreadsheet-formula-bar"] [data-slot="input"] {
   height: 28px;

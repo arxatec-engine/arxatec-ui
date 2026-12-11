@@ -114,6 +114,11 @@ export interface FileXlsxPreviewViewerLabels {
   copyAction?: string;
   toolbar: string;
   formula?: string;
+  autoSum?: string;
+  insertFunction?: string;
+  formulaResult?: string;
+  formulaHelp?: string;
+  circularReference?: string;
   search?: string;
   searchPlaceholder?: string;
   previousMatch?: string;

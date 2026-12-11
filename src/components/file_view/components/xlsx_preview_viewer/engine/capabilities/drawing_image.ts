@@ -101,10 +101,8 @@ export function transformDrawingImage(
   if (!original || !anchor.editable || original.sheetId !== image.sheetId)
     throw unsupportedWorkbookFeature("drawing_shapes");
   if (
-    (image.offsetX !== undefined && image.offsetX !== original.offsetX) ||
-    (image.offsetY !== undefined && image.offsetY !== original.offsetY) ||
-    (image.crop !== undefined &&
-      JSON.stringify(image.crop) !== JSON.stringify(original.crop))
+    image.crop !== undefined &&
+    JSON.stringify(image.crop) !== JSON.stringify(original.crop)
   )
     throw unsupportedWorkbookFeature("drawing_shapes");
   const identity = structuredClone(
@@ -115,19 +113,32 @@ export function transformDrawingImage(
   const column = resolveAxisId(identity, "column", image.columnId);
   if (row < 0 || column < 0) throw new Error("SPREADSHEET_CELL_MISSING");
   const moved =
-    image.rowId !== original.rowId || image.columnId !== original.columnId;
+    image.rowId !== original.rowId ||
+    image.columnId !== original.columnId ||
+    (image.offsetX ?? original.offsetX) !== original.offsetX ||
+    (image.offsetY ?? original.offsetY) !== original.offsetY;
   const resized =
     image.width !== original.width || image.height !== original.height;
   if (moved || resized) {
     const from = drawingMarker(node, "from");
-    const x = drawingAxisOffset(sheet, "column", column) + from.offsetX;
-    const y = drawingAxisOffset(sheet, "row", row) + from.offsetY;
+    const offsetX =
+      image.offsetX === undefined
+        ? from.offsetX
+        : Math.round(image.offsetX * DRAWING_EMU);
+    const offsetY =
+      image.offsetY === undefined
+        ? from.offsetY
+        : Math.round(image.offsetY * DRAWING_EMU);
+    const x = drawingAxisOffset(sheet, "column", column) + offsetX;
+    const y = drawingAxisOffset(sheet, "row", row) + offsetY;
     const width = Math.round(image.width * DRAWING_EMU),
       height = Math.round(image.height * DRAWING_EMU);
     const endColumn = drawingEndMarker(sheet, "column", x + width);
     const endRow = drawingEndMarker(sheet, "row", y + height);
     xmlElements(from.node, "row")[0].textContent = String(row);
     xmlElements(from.node, "col")[0].textContent = String(column);
+    xmlElements(from.node, "colOff")[0].textContent = String(offsetX);
+    xmlElements(from.node, "rowOff")[0].textContent = String(offsetY);
     if (node.localName === "twoCellAnchor") {
       const to = drawingMarker(node, "to");
       for (const [name, value] of Object.entries({

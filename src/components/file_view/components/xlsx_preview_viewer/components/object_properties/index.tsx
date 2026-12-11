@@ -20,10 +20,21 @@ export const SpreadsheetObjectProperties = ({ object, onEdit }: Props) => {
   const editor = useSpreadsheetAdvanced();
   const [width, setWidth] = useState(object.width),
     [height, setHeight] = useState(object.height);
+  const [open, setOpen] = useState(false);
+  const [working, setWorking] = useState(false);
   if (!editor || editor.readOnly) return null;
   const image = "mediaId" in object;
   return (
-    <Popover>
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        if (next) {
+          setWidth(object.width);
+          setHeight(object.height);
+        }
+        setOpen(next);
+      }}
+    >
       <PopoverTrigger asChild>
         <Button
           className="absolute right-1 top-1 z-20 size-6 border bg-background"
@@ -42,17 +53,30 @@ export const SpreadsheetObjectProperties = ({ object, onEdit }: Props) => {
           className="grid gap-2"
           onSubmit={(event) => {
             event.preventDefault();
-            void editor.apply({
-              operations: [
-                image
-                  ? {
-                      kind: "image_set",
-                      image: { ...object, width, height },
-                      requireExisting: true,
-                    }
-                  : { kind: "chart_set", chart: { ...object, width, height } },
-              ],
-            });
+            if (working) return;
+            setWorking(true);
+            void editor
+              .apply({
+                operations: [
+                  image
+                    ? {
+                        kind: "image_set",
+                        image: { ...object, width, height },
+                        requireExisting: true,
+                      }
+                    : {
+                        kind: "chart_set",
+                        chart: { ...object, width, height },
+                      },
+                ],
+              })
+              .then(
+                (accepted) => {
+                  if (accepted) setOpen(false);
+                },
+                (error: unknown) => editor.reportError(error),
+              )
+              .finally(() => setWorking(false));
           }}
         >
           <Label className="grid gap-1">
@@ -79,7 +103,7 @@ export const SpreadsheetObjectProperties = ({ object, onEdit }: Props) => {
               onChange={(event) => setHeight(Number(event.target.value))}
             />
           </Label>
-          <Button type="submit" size="sm">
+          <Button type="submit" size="sm" disabled={working}>
             {editor.labels.apply}
           </Button>
           {onEdit && (

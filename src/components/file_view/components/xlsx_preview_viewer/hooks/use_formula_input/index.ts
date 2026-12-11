@@ -7,6 +7,10 @@ import type {
 } from "../../types/interaction";
 import type { SpreadsheetSelection, SpreadsheetSheet } from "../../types";
 import { registerSpreadsheetDraft } from "../../utilities/editor/register_draft";
+import {
+  spreadsheetCircularReference,
+  spreadsheetFormulaIncomplete,
+} from "../../utilities/formula_functions";
 
 export const useFormulaInput = (
   sheet: SpreadsheetSheet,
@@ -17,21 +21,52 @@ export const useFormulaInput = (
   useLayoutEffect(() => {
     latestEditor.current = editor;
   }, [editor]);
-  const row = selection?.focus.row ?? 0,
-    column = selection?.focus.column ?? 0;
-  const value = spreadsheetFormulaInput(sheet.cells[`${row}:${column}`]);
+  const selectedRow = selection?.anchor.row ?? 0,
+    selectedColumn = selection?.anchor.column ?? 0;
+  const [target, setTarget] = useState<{
+    sheet: string;
+    row: number;
+    column: number;
+    draft?: SpreadsheetCellDraft | null;
+  } | null>(null);
+  const position = target?.draft?.position() ?? target;
+  const row = position?.row ?? selectedRow,
+    column = position?.column ?? selectedColumn;
+  const host = position?.sheet ?? sheet.name;
+  const value = spreadsheetFormulaInput(
+    sheet.cells[`${selectedRow}:${selectedColumn}`],
+  );
   const latestValue = useRef(value);
   useLayoutEffect(() => {
     latestValue.current = value;
   }, [value]);
   const [input, setInput] = useState(value);
+  const [isDirty, setDirty] = useState(false);
   const draft = useRef(value),
     original = useRef(value),
     dirty = useRef(false),
     focused = useRef(false);
   const cell = useRef<SpreadsheetCellDraft | null>(null);
+  const preparedTarget = useRef<{
+    sheet: string;
+    row: number;
+    column: number;
+  } | null>(null);
   const working = useRef<Promise<boolean> | null>(null);
+  const explicit = useRef(false);
   const [owner] = useState(() => ({}));
+  const markDirty = (value: boolean) => {
+    dirty.current = value;
+    setDirty(value);
+  };
+  const clear = () => {
+    markDirty(false);
+    cell.current = null;
+    preparedTarget.current = null;
+    setTarget(null);
+    explicit.current = false;
+    if (editor) registerSpreadsheetDraft(editor, owner, null, false);
+  };
   const commit = () => {
     if (working.current) return working.current;
     if (!dirty.current) {
@@ -40,12 +75,24 @@ export const useFormulaInput = (
     }
     if (!editor) return false;
     const submitted = draft.current;
+    if (spreadsheetFormulaIncomplete(submitted)) return false;
+    const destination = cell.current?.position() ??
+      preparedTarget.current ?? { sheet: host, row, column };
+    if (
+      spreadsheetCircularReference(
+        submitted,
+        { name: destination.sheet },
+        destination.row,
+        destination.column,
+      )
+    )
+      return false;
     const target = cell.current;
     const edit = {
       kind: "cell",
-      sheet: sheet.name,
-      row,
-      column,
+      sheet: destination.sheet,
+      row: destination.row,
+      column: destination.column,
       input: submitted,
     } as const;
     const accepted = target?.commitAsync
@@ -61,26 +108,21 @@ export const useFormulaInput = (
           target?.canEdit?.() !== false &&
           draft.current === original.current
         ) {
-          dirty.current = false;
-          cell.current = null;
+          clear();
           original.current = latestValue.current;
           draft.current = latestValue.current;
           setInput(latestValue.current);
-          registerSpreadsheetDraft(editor, owner, null, false);
         }
         return false;
       }
       if (cell.current !== target) return false;
       original.current = submitted;
       if (draft.current !== submitted) {
-        dirty.current = true;
+        markDirty(true);
         registerSpreadsheetDraft(editor, owner, commit, true);
         return false;
       }
-      dirty.current = false;
-      original.current = submitted;
-      cell.current = null;
-      registerSpreadsheetDraft(editor, owner, null, false);
+      clear();
       return true;
     };
     if (typeof accepted === "boolean") return complete(accepted);
@@ -94,12 +136,14 @@ export const useFormulaInput = (
   };
   useEffect(() => {
     if (dirty.current) return;
+    setTarget(null);
     draft.current = value;
     original.current = value;
     setInput(value);
     if (focused.current)
-      cell.current = editor?.beginCell?.(sheet.name, row, column) ?? null;
-  }, [value, row, column, sheet.id]);
+      cell.current =
+        editor?.beginCell?.(sheet.name, selectedRow, selectedColumn) ?? null;
+  }, [value, selectedRow, selectedColumn, sheet.id]);
   useEffect(
     () => () => {
       if (focused.current && !latestEditor.current?.retainDraft)
@@ -111,21 +155,46 @@ export const useFormulaInput = (
   return {
     editor,
     canEdit: Boolean(editor && editor.canRegisterDraft?.(owner) !== false),
+    editing: target !== null,
+    dirty: isDirty,
     input,
     value,
+    sheet: host,
     row,
     column,
     commit,
     captureReference: (input: string, start: number, end: number) =>
       cell.current?.captureReference?.(input, start, end),
+    prepare: (input: string, next: { row: number; column: number }) => {
+      if (
+        !editor ||
+        dirty.current ||
+        working.current ||
+        editor.canRegisterDraft?.(owner) === false
+      )
+        return false;
+      cell.current =
+        editor.beginCell?.(sheet.name, next.row, next.column) ?? null;
+      preparedTarget.current = { ...next, sheet: sheet.name };
+      setTarget({ ...next, sheet: sheet.name, draft: cell.current });
+      original.current = spreadsheetFormulaInput(
+        sheet.cells[`${next.row}:${next.column}`],
+      );
+      draft.current = input;
+      cell.current?.updateInput?.(input);
+      markDirty(input !== original.current);
+      explicit.current = true;
+      focused.current = true;
+      setInput(input);
+      registerSpreadsheetDraft(editor, owner, commit, dirty.current);
+      return true;
+    },
     cancel: () => {
       if (working.current || !editor) return false;
-      dirty.current = false;
-      cell.current = null;
+      clear();
       original.current = latestValue.current;
       draft.current = latestValue.current;
       setInput(latestValue.current);
-      registerSpreadsheetDraft(editor, owner, null, false);
       return true;
     },
     focus: () => {
@@ -134,16 +203,19 @@ export const useFormulaInput = (
         cell.current = editor?.beginCell?.(sheet.name, row, column) ?? null;
     },
     blur: () => {
-      commit();
+      if (!explicit.current && !spreadsheetFormulaIncomplete(draft.current))
+        commit();
       focused.current = false;
     },
     change: (value: string, change?: SpreadsheetInputChange) => {
       if (!editor || editor.canRegisterDraft?.(owner) === false) return;
       if (!dirty.current && !cell.current)
         cell.current = editor?.beginCell?.(sheet.name, row, column) ?? null;
+      if (!dirty.current)
+        setTarget({ row, column, sheet: sheet.name, draft: cell.current });
       draft.current = value;
       cell.current?.updateInput?.(value, change);
-      dirty.current = Boolean(working.current) || value !== original.current;
+      markDirty(Boolean(working.current) || value !== original.current);
       setInput(value);
       registerSpreadsheetDraft(editor, owner, commit, dirty.current);
     },

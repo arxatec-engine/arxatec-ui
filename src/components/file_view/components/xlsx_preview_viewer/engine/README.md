@@ -154,6 +154,10 @@ identity, rotation/mirroring and cross-sheet picture moves remain protected.
 The optional `requireExisting: true` on image set/remove rejects a missing object
 even after checkpoint rebasing; legacy upsert remains available without it. New
 offsets/crop serialize to standard drawing parts without depending on metadata.
+Private core 0.1.4 permits within-cell offset changes on supported source pictures;
+movement and corner resizing update the native markers and transform together.
+Unchanged properties, crop and neighboring shapes remain intact. A move without
+a physical change need not create an operation in the browser.
 Geometry uses the grid's declared metrics, including hidden axes and its minimum
 displayed size; exact native font metrics are not certified.
 Transforming affected axes/dimensions, changing sheets, and adding charts to those

@@ -6,6 +6,7 @@ import {
   spreadsheetReferenceAllowed,
   spreadsheetSelectionAddress,
 } from "../../utilities/formula_reference";
+import { completeSpreadsheetFunction } from "../../utilities/formula_functions";
 
 interface Options {
   input: RefObject<HTMLInputElement | HTMLTextAreaElement | null>;
@@ -43,7 +44,10 @@ export const useFormulaReference = (options: Options) => {
         value: node.value,
         start: node.selectionStart ?? 0,
         end: node.selectionEnd ?? 0,
-        type: "inputType" in event && typeof event.inputType === "string" ? event.inputType : "",
+        type:
+          "inputType" in event && typeof event.inputType === "string"
+            ? event.inputType
+            : "",
       };
     };
     node.addEventListener("beforeinput", record);
@@ -63,9 +67,19 @@ export const useFormulaReference = (options: Options) => {
         const { input, enabled } = latest.current;
         const node = input.current;
         if (!enabled || !node || document.activeElement !== node) return false;
-        const value = node.value;
+        let value = node.value;
         let start = node.selectionStart ?? value.length;
         let end = node.selectionEnd ?? start;
+        const completed =
+          start === end ? completeSpreadsheetFunction(value, start) : null;
+        if (completed) {
+          latest.current.change(completed, { start, end });
+          value = completed;
+          start++;
+          end++;
+          node.value = value;
+          node.setSelectionRange(start, end);
+        }
         const previous = last.current;
         if (
           previous?.value === value &&

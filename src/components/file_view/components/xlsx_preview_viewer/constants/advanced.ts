@@ -90,4 +90,12 @@ export type SpreadsheetAdvancedLabels = {
       keyof typeof SPREADSHEET_RIBBON_LABELS
     >
   ]: string;
-} & Partial<{ [Key in keyof typeof SPREADSHEET_RIBBON_LABELS]: string }>;
+} & Partial<{ [Key in keyof typeof SPREADSHEET_RIBBON_LABELS]: string }> & {
+    resizeObject?: string;
+    resizeDirections?: Partial<
+      Record<
+        import("../types/object_interaction").SpreadsheetResizeHandle,
+        string
+      >
+    >;
+  };

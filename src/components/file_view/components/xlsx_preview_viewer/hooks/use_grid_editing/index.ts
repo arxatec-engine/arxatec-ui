@@ -1,7 +1,7 @@
 import { useState } from "react";
-import type { SpreadsheetCellDraft } from "../../types/interaction";
 import type { ClipboardEvent, KeyboardEvent, MouseEvent } from "react";
 
+import type { SpreadsheetCellDraft } from "../../types/interaction";
 import { useSpreadsheetEditing } from "../../contexts/editing";
 import { SPREADSHEET_EDITOR_LIMITS } from "../../constants/editor";
 import type {
@@ -64,7 +64,7 @@ export const useGridEditing = (
         event.target.closest("input,textarea,[contenteditable=true]"))
     )
       return false;
-    const point = selection?.focus;
+    const point = selection?.anchor;
     if (!point) return false;
     if (
       event.key === "F2" ||

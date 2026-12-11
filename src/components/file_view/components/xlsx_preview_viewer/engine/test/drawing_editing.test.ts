@@ -738,3 +738,39 @@ describe("editing original images in mixed native drawings", () => {
     } finally { engine.destroy(); }
   });
 });
+
+it.each<AnchorVariant>(["oneCell", "twoCell-oneCell", "twoCell-twoCell"])(
+  "preserves fractional within-cell movement and resize for %s without private metadata",
+  async (variant) => {
+    const source = await fixture(variant);
+    const before = await inspectDrawing(source);
+    const engine = await openSpreadsheet(source);
+    try {
+      const previous = engine.objects.images[0];
+      const image = { ...previous, offsetX: 17.5, offsetY: 2.25, width: 173.5, height: 91.25 };
+      engine.apply({ id: `fractional-${variant}`, operations: [{ kind: "image_set", image, requireExisting: true }] });
+      const replayed = await restoreSpreadsheet(engine.snapshot());
+      try { expect(replayed.objects.images).toEqual([image]); }
+      finally { replayed.destroy(); }
+      const bytes = await engine.export();
+      const native = await inspectDrawing(bytes);
+      checkShapes(before, native);
+      expect(native.names).toEqual(before.names);
+      const anchor = native.images.get(PICTURE)!.anchor;
+      expect(marker(anchor, "from")).toMatchObject({ colOff: Math.round(17.5 * EMU_PER_PIXEL), rowOff: Math.round(2.25 * EMU_PER_PIXEL) });
+      expect(anchor.localName).toBe(before.images.get(PICTURE)!.anchor.localName);
+      expect(semanticElement(anchor.getElementsByTagNameNS(ART_NS, "srcRect")[0])).toEqual(
+        semanticElement(before.images.get(PICTURE)!.anchor.getElementsByTagNameNS(ART_NS, "srcRect")[0]),
+      );
+      const reopened = await openSpreadsheet(await withoutCustomMetadata(bytes));
+      try {
+        const actual = reopened.objects.images[0];
+        for (const key of ["width", "height", "offsetX", "offsetY"] as const)
+          expect(actual[key]).toBeCloseTo(image[key], 3);
+        const again = await inspectDrawing(await reopened.export());
+        checkShapes(before, again);
+        expect(marker(again.images.get(PICTURE)!.anchor, "from")).toEqual(marker(anchor, "from"));
+      } finally { reopened.destroy(); }
+    } finally { engine.destroy(); }
+  },
+);

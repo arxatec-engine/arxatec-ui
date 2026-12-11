@@ -28,6 +28,7 @@ export const SpreadsheetObjectLayer = ({ sheet, layout, scale }: Props) => {
   const editor = useSpreadsheetAdvanced();
   const [chart, setChart] = useState<WorkbookChart>();
   const [pivot, setPivot] = useState<WorkbookPivot>();
+  const [selected, setSelected] = useState<string>();
   const identity = editor?.identities.find((entry) => entry.id === sheet.id);
   if (!editor || !identity) return null;
   return (
@@ -51,6 +52,11 @@ export const SpreadsheetObjectLayer = ({ sheet, layout, scale }: Props) => {
             <SpreadsheetObjectFrame
               key={image.id}
               object={image}
+              selection={{
+                selected: selected === image.id,
+                onSelect: () => setSelected(image.id),
+                onDeselect: () => setSelected(undefined),
+              }}
               left={position.left / scale}
               top={position.top / scale}
               layout={layout}
@@ -76,6 +82,11 @@ export const SpreadsheetObjectLayer = ({ sheet, layout, scale }: Props) => {
             <SpreadsheetObjectFrame
               key={chart.id}
               object={chart}
+              selection={{
+                selected: selected === chart.id,
+                onSelect: () => setSelected(chart.id),
+                onDeselect: () => setSelected(undefined),
+              }}
               left={position.left / scale}
               top={position.top / scale}
               layout={layout}

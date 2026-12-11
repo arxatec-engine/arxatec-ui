@@ -979,5 +979,21 @@ placeholder dimensions in identity metadata. Shape, rotation and mirror editing
 remain unsupported; unsafe axes, sheet and chart transformations keep their guards.
 Picture updates/removals emitted by the UI require an existing object, preventing
 a late operation from restoring an image deleted by another author. Both browser
-and Service must use the matching private core 0.1.3. Pixel placement follows the
+and Service must use the matching private core 0.1.4. Pixel placement follows the
 grid's row/column metrics and does not certify every font or native Excel layout.
+
+The editor selects pictures with a visible frame and eight resize handles.
+Picture movement stores pixel offsets within cells and keeps its preview until
+the local worker accepts the operation. Arrow keys move selected pictures by one
+pixel (Shift: ten); chart arrows move by cells. Delete requires the selected
+object to still exist. The size panel opens with the current dimensions and
+closes only after acceptance.
+
+The formula bar and direct cell editing use the first anchored cell of a
+rectangular selection as their destination. AutoSum prepares `SUM` in the first
+empty, unmerged cell below the selected range, or infers adjacent numbers above
+or to the left of an empty result cell. It never overwrites occupied cells.
+The function picker offers SUM, AVERAGE, MIN, MAX and COUNT. Prepared formulas
+remain drafts until confirmation; the helper identifies the result cell and
+warns about direct circular references. Draft ownership and qualified references
+remain attached to the original sheet when the visible sheet changes.
