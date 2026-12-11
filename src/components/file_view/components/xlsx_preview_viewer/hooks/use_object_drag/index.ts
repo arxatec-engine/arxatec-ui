@@ -37,18 +37,36 @@ export const useObjectDrag = (
     if (identity && (delta.x || delta.y)) {
       const row =
         layout.rows.indices[
-          position(layout.rows.offsets, Math.max(0, top + delta.y))
+          position(
+            layout.rows.offsets,
+            Math.max(
+              0,
+              top + delta.y - ("mediaId" in object ? (object.offsetY ?? 0) : 0),
+            ) * scale,
+          )
         ];
       const column =
         layout.columns.indices[
-          position(layout.columns.offsets, Math.max(0, left + delta.x))
+          position(
+            layout.columns.offsets,
+            Math.max(
+              0,
+              left +
+                delta.x -
+                ("mediaId" in object ? (object.offsetX ?? 0) : 0),
+            ) * scale,
+          )
         ];
       if (row !== undefined && column !== undefined) {
         const anchor = editor.address(identity, row, column);
         void editor.apply({
           operations: [
             "mediaId" in object
-              ? { kind: "image_set", image: { ...object, ...anchor } }
+              ? {
+                  kind: "image_set",
+                  image: { ...object, ...anchor },
+                  requireExisting: true,
+                }
               : { kind: "chart_set", chart: { ...object, ...anchor } },
           ],
         });

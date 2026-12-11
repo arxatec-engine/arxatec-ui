@@ -11,8 +11,10 @@ function anchor(
   width: number,
   height: number,
   content: string,
+  offsetX = 0,
+  offsetY = 0,
 ): string {
-  return `<xdr:oneCellAnchor><xdr:from><xdr:col>${column}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${row}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="${Math.round(width * 9525)}" cy="${Math.round(height * 9525)}"/>${content}<xdr:clientData/></xdr:oneCellAnchor>`;
+  return `<xdr:oneCellAnchor><xdr:from><xdr:col>${column}</xdr:col><xdr:colOff>${Math.round(offsetX * 9525)}</xdr:colOff><xdr:row>${row}</xdr:row><xdr:rowOff>${Math.round(offsetY * 9525)}</xdr:rowOff></xdr:from><xdr:ext cx="${Math.round(width * 9525)}" cy="${Math.round(height * 9525)}"/>${content}<xdr:clientData/></xdr:oneCellAnchor>`;
 }
 
 export function writeWorkbookDrawings(
@@ -48,7 +50,10 @@ export function writeWorkbookDrawings(
         `${XML_NS.rel}/image`,
         `../media/${mediaPart.slice(mediaPart.lastIndexOf("/") + 1)}`,
       );
-      const picture = `<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${index++}" name="${xmlText(image.id)}" descr="${xmlText(image.description)}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="${relationship}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${Math.round(image.width * 9525)}" cy="${Math.round(image.height * 9525)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic>`;
+      const crop = image.crop
+        ? `<a:srcRect l="${Math.round(image.crop.left * 100000)}" t="${Math.round(image.crop.top * 100000)}" r="${Math.round(image.crop.right * 100000)}" b="${Math.round(image.crop.bottom * 100000)}"/>`
+        : "";
+      const picture = `<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${index++}" name="${xmlText(image.id)}" descr="${xmlText(image.description)}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="${relationship}"/>${crop}<a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${Math.round(image.width * 9525)}" cy="${Math.round(image.height * 9525)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic>`;
       anchors.push(
         anchor(
           identity.rows.indexOf(image.rowId),
@@ -56,6 +61,8 @@ export function writeWorkbookDrawings(
           image.width,
           image.height,
           picture,
+          image.offsetX,
+          image.offsetY,
         ),
       );
     }

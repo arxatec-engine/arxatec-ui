@@ -1,8 +1,10 @@
 import { Check, X } from "lucide-react";
+import { useRef } from "react";
 import { Input } from "@/components/input";
 import { Button } from "@/components/button";
 import { useSpreadsheetAdvanced } from "../../contexts/advanced";
 import { useFormulaInput } from "../../hooks/use_formula_input";
+import { useFormulaReference } from "../../hooks/use_formula_reference";
 import type {
   FileXlsxPreviewViewerLabels,
   SpreadsheetSelection,
@@ -23,6 +25,23 @@ export const SpreadsheetFormulaBar = ({
 }: Props) => {
   const advanced = useSpreadsheetAdvanced();
   const form = useFormulaInput(sheet, selection);
+  const input = useRef<HTMLInputElement>(null);
+  const reference = useFormulaReference({
+    input,
+    value: form.input,
+    sheet: sheet.name,
+    enabled: form.canEdit,
+    change: form.change,
+    captureReference: form.captureReference,
+  });
+  const commit = async () => {
+    if (await form.commit()) reference.release();
+  };
+  const cancel = () => {
+    if (!form.cancel()) return false;
+    reference.release();
+    return true;
+  };
   return (
     <form
       data-slot="spreadsheet-formula-bar"
@@ -38,7 +57,7 @@ export const SpreadsheetFormulaBar = ({
         if (event.key === "Escape" && form.canEdit) {
           event.preventDefault();
           event.stopPropagation();
-          if (form.cancel())
+          if (cancel())
             event.currentTarget
               .closest('[data-slot="file-xlsx-document-editor"]')
               ?.querySelector<HTMLElement>('[role="grid"]')
@@ -47,13 +66,14 @@ export const SpreadsheetFormulaBar = ({
       }}
       onSubmit={(event) => {
         event.preventDefault();
-        void form.commit();
+        void commit();
       }}
     >
       <SpreadsheetCellAddress
         sheetKey={sheetKey ?? sheet.id ?? "0"}
         row={form.row}
         column={form.column}
+        selection={selection}
         label={labels?.cellAddress ?? "Cell address"}
       />
       {form.canEdit && (
@@ -66,7 +86,7 @@ export const SpreadsheetFormulaBar = ({
             disabled={form.input === form.value}
             aria-label={labels?.cancelEdit ?? "Cancel cell edit"}
             onPointerDown={(event) => event.preventDefault()}
-            onClick={() => form.cancel()}
+            onClick={cancel}
           >
             <X className="size-3" />
           </Button>
@@ -90,6 +110,7 @@ export const SpreadsheetFormulaBar = ({
         fx
       </span>
       <Input
+        ref={input}
         aria-label={
           advanced?.labels.formula ?? labels?.formula ?? "Value or formula"
         }
@@ -97,8 +118,14 @@ export const SpreadsheetFormulaBar = ({
         className="min-w-0 flex-1 font-mono"
         value={form.input}
         readOnly={!form.canEdit}
-        onChange={(event) => form.change(event.target.value)}
-        onFocus={form.focus}
+        onChange={(event) => {
+          const edit = reference.change(event.target.value);
+          form.change(event.target.value, edit);
+        }}
+        onFocus={() => {
+          form.focus();
+          reference.focus();
+        }}
       />
       {form.canEdit && (
         <Button size="sm" type="submit" disabled={form.input === form.value}>

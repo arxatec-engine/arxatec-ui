@@ -1,7 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 
-import type { SpreadsheetCellEditing } from "../../types/interaction";
+import type {
+  SpreadsheetCellEditing,
+  SpreadsheetInputChange,
+} from "../../types/interaction";
 import { registerSpreadsheetDraft } from "../../utilities/editor/register_draft";
 
 export const useCellInput = (
@@ -83,10 +86,11 @@ export const useCellInput = (
     working.current = request;
     return request;
   };
-  const change = (next: string) => {
+  const change = (next: string, change?: SpreadsheetInputChange) => {
     valueRef.current = next;
     setValue(next);
     latest.current.change?.(next);
+    latest.current.draft?.updateInput?.(next, change);
     registerSpreadsheetDraft(
       latest.current.controller,
       owner.current,
@@ -136,5 +140,13 @@ export const useCellInput = (
       grid?.focus();
     }
   };
-  return { value, inputRef, change, commit: () => commit(), onKeyDown };
+  return {
+    value,
+    inputRef,
+    change,
+    commit: () => commit(),
+    onKeyDown,
+    captureReference: (input: string, start: number, end: number) =>
+      latest.current.draft?.captureReference?.(input, start, end),
+  };
 };

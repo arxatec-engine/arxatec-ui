@@ -8,6 +8,10 @@ import { readRelationships, relationshipTarget } from "./relationships.js";
 import { importChart } from "./import_charts.js";
 import { elementChildren } from "../capabilities/workbook_xml.js";
 import { isPreservedDrawingShape } from "../capabilities/drawing_graph.js";
+import { preservedDrawingSources } from "../capabilities/drawing_graph.js";
+import { initializeDrawingImage } from "../capabilities/drawing_image.js";
+import { unsupportedWorkbookFeature } from "../capabilities/types.js";
+import type { PreservedDrawing } from "../capabilities/drawing_graph.js";
 import { importPivot } from "./import_pivots.js";
 
 export function readWorkbookObjects(state: EngineState): void {
@@ -81,13 +85,26 @@ export function readWorkbookObjects(state: EngineState): void {
           };
           assertWorkbookMedia(media);
           state.media.set(media.id, media);
-          state.objects.images.push({
+          const image = {
             ...position,
             id: `image:${sheet.id}:${state.objects.images.length}`,
             mediaId: media.id,
             description:
               xmlElements(anchor, "cNvPr")[0]?.getAttribute("descr") ?? "",
-          });
+          };
+          const native: PreservedDrawing["anchors"][number] = {
+            kind: "picture",
+            node: anchor,
+          };
+          initializeDrawingImage(state, sheet.id, native, image);
+          if (
+            !native.editable &&
+            !preservedDrawingSources(state.features.context).some(
+              (source) => source.part === part,
+            )
+          )
+            throw unsupportedWorkbookFeature("drawing_shapes");
+          state.objects.images.push(image);
         }
       }
     }

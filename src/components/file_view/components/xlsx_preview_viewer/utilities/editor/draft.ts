@@ -4,6 +4,11 @@ import type { SpreadsheetEdit } from "../../types/editing";
 import type { WorkbookOperation } from "../../engine/domain/operations.js";
 import { spreadsheetAddress, spreadsheetAxisPosition } from "./address";
 import { legacyEditorOperation } from "./operation";
+import {
+  anchorFormulaInput,
+  type FormulaReference,
+} from "../../engine/formulas/intent.js";
+import { moveDraftReferences } from "./reference_draft";
 
 interface Options {
   projection: () => SpreadsheetProjection | undefined;
@@ -28,6 +33,9 @@ export function createSpreadsheetCellDraft(
   );
   if (!baseline || !sheet) return null;
   const address = spreadsheetAddress(sheet, options.row, options.column);
+  let pickedInput = "";
+  let picked: FormulaReference[] = [];
+  let referenceError = false;
   const position: SpreadsheetCellDraft["position"] = () => {
     const current = options
       .projection()
@@ -61,9 +69,23 @@ export function createSpreadsheetCellDraft(
       input,
     };
     try {
+      if (referenceError)
+        throw new Error("SPREADSHEET_FORMULA_REFERENCE_INVALID");
+      const intent = legacyEditorOperation(original, baseline.identities);
+      if (intent.kind === "cell" && intent.references) {
+        const captured = moveDraftReferences(pickedInput, input, picked);
+        intent.references = intent.references.map(
+          (reference) =>
+            captured.find(
+              (entry) =>
+                entry.start === reference.start &&
+                entry.token === reference.token,
+            ) ?? reference,
+        );
+      }
       return {
         edit: { ...original, ...target },
-        intent: legacyEditorOperation(original, baseline.identities),
+        intent,
       };
     } catch (error) {
       options.reportError(error);
@@ -74,6 +96,35 @@ export function createSpreadsheetCellDraft(
     id: `${address.sheetId}/${address.rowId}/${address.columnId}`,
     position,
     canEdit: options.canEdit,
+    updateInput: (input, change) => {
+      try {
+        picked = moveDraftReferences(pickedInput, input, picked, change);
+      } catch {
+        picked = [];
+        referenceError = true;
+      }
+      if (input === "=" || !input.startsWith("=")) referenceError = false;
+      pickedInput = input;
+    },
+    captureReference: (input, start, end) => {
+      const current = options.projection();
+      if (!current) return;
+      picked = moveDraftReferences(pickedInput, input, picked).filter(
+        (reference) =>
+          reference.start + reference.token.length <= start ||
+          reference.start >= end,
+      );
+      const references =
+        anchorFormulaInput(input, address.sheetId, current.identities) ?? [];
+      picked.push(
+        ...references.filter(
+          (reference) =>
+            reference.start >= start &&
+            reference.start + reference.token.length <= end,
+        ),
+      );
+      pickedInput = input;
+    },
     commit: (input) => {
       const request = prepare(input);
       return request ? options.apply(request.edit, request.intent) : false;

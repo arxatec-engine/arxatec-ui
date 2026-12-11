@@ -63,8 +63,8 @@ export type WorkbookOperation =
       url: string | null;
       text?: string;
     }
-  | { kind: "image_set"; image: WorkbookImage }
-  | { kind: "image_remove"; id: string }
+  | { kind: "image_set"; image: WorkbookImage; requireExisting?: true }
+  | { kind: "image_remove"; id: string; requireExisting?: true }
   | { kind: "chart_set"; chart: WorkbookChart }
   | { kind: "chart_remove"; id: string }
   | { kind: "pivot_set"; pivot: WorkbookPivot }

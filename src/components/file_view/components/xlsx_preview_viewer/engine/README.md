@@ -146,6 +146,16 @@ The drawing profile preserves simple native shape/picture groups, including
 stacking order, IDs, crop, offsets and image relationships. It checks the native
 objects against identity metadata and does not resurrect orphan images. Shapes
 are retained in downloads but are not drawn or edited by the grid; a visible
-notice explains this. Transforming affected axes/dimensions or source images,
-changing sheets, and adding charts to those drawings is rejected. Unsupported
+notice explains this. Supported original pictures can move within their sheet,
+resize, change description/media and be removed. The profile preserves native
+one/two-cell anchors and editAs, crop, offsets, unaffected properties and stacking
+order. Native XML supersedes old placeholder dimensions in metadata. Ambiguous
+identity, rotation/mirroring and cross-sheet picture moves remain protected.
+The optional `requireExisting: true` on image set/remove rejects a missing object
+even after checkpoint rebasing; legacy upsert remains available without it. New
+offsets/crop serialize to standard drawing parts without depending on metadata.
+Geometry uses the grid's declared metrics, including hidden axes and its minimum
+displayed size; exact native font metrics are not certified.
+Transforming affected axes/dimensions, changing sheets, and adding charts to those
+drawings is rejected. Unsupported
 groups, dynamic shapes and ambiguous relationships remain blocked.

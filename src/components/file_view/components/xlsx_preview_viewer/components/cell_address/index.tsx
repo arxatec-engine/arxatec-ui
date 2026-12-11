@@ -9,24 +9,30 @@ import { columnLabel } from "../../utilities/column_label";
 import { MAX_ROWS, MAX_COLUMNS } from "../../constants/grid";
 import { useSpreadsheetAdvanced } from "../../contexts/advanced";
 import { SPREADSHEET_EDITOR_LIMITS } from "../../constants/editor";
+import { spreadsheetSelectionAddress } from "../../utilities/formula_reference";
+import type { SpreadsheetSelection } from "../../types";
 interface Props {
   sheetKey: string;
   row: number;
   column: number;
   label: string;
+  selection?: SpreadsheetSelection | null;
 }
 export const SpreadsheetCellAddress = ({
   sheetKey,
   row,
   column,
   label,
+  selection,
 }: Props) => {
   const [open, setOpen] = useState(false),
     [value, setValue] = useState(""),
     [invalid, setInvalid] = useState(false);
   const navigation = useSpreadsheetNavigation();
   const editing = useSpreadsheetAdvanced();
-  const address = `${columnLabel(column)}${row + 1}`;
+  const address = selection
+    ? spreadsheetSelectionAddress(selection)
+    : `${columnLabel(column)}${row + 1}`;
   return (
     <Popover
       open={open}

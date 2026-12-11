@@ -764,13 +764,19 @@ remain independent of this deferred `/file-view/xlsx` entry.
 | Cells and formulas    | Typed values, formula bar, TSV paste, automatic formula results, named references, links and safe merge/unmerge                    |
 | Formatting            | Font, emphasis, colors, alignment, wrap, number/date/percentage/currency formats, borders and row/column dimensions                |
 | Sheets and structure  | Add, rename, duplicate, reorder, delete and show/hide sheets; insert/remove rows or columns; sort a selected range                 |
-| Images                | Insert PNG/JPEG, move, resize, edit description and remove                                                                         |
+| Images                | Insert PNG/JPEG, move, resize and remove; description updates through object operations                                            |
 | Charts                | Native column, bar, line, pie, area and scatter charts; edit source/title/size, move and remove                                    |
 | Pivot tables          | Select source/destination, rows/columns, multiple sum/count/average/min/max measures, typed value-list filters, refresh and remove |
 | Collaboration adapter | Stable cell/range identities, canonical replay, pending batches, read-only mode and presence overlays                              |
 
 Double-click, Enter, F2 or typing starts cell editing. Enter/Tab commits, Escape
 cancels, and Delete/Backspace clears selected values without clearing formats.
+While entering a formula, click a cell where an operand is expected to insert its
+reference, or drag across cells to insert a range such as `E4:E5`. Typing an operator
+continues the expression; Enter submits it to the original editing cell. The name
+box shows the complete rectangular selection. Quoted formula text and read-only
+selection do not enter this reference mode. Non-contiguous multi-area selection
+and automatic function completion are not provided.
 A draft captures the cell identity when editing starts, so a remote insertion
 cannot redirect it to a different cell. The formula bar retains uncommitted input
 through remote changes. Pivot output is owned by its report: ordinary edits or
@@ -965,3 +971,13 @@ calculation; shapes remain in downloads but are not drawn in the grid.
 `onUnsupportedFeature` provides typed operation diagnostics. Unknown MC content,
 macros and unsupported transformations remain blocked. This candidate is local;
 these contracts do not update a registry consumer by themselves.
+
+The local 1.2 candidate also edits supported original PNG/JPEG pictures in mixed
+shape drawings: move within their sheet, resize and remove while retaining native
+anchor type, offsets, crop, IDs and stacking order. Native geometry supersedes old
+placeholder dimensions in identity metadata. Shape, rotation and mirror editing
+remain unsupported; unsafe axes, sheet and chart transformations keep their guards.
+Picture updates/removals emitted by the UI require an existing object, preventing
+a late operation from restoring an image deleted by another author. Both browser
+and Service must use the matching private core 0.1.3. Pixel placement follows the
+grid's row/column metrics and does not certify every font or native Excel layout.

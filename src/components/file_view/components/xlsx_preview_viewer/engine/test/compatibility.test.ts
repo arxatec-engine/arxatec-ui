@@ -967,7 +967,7 @@ describe("OOXML compatibility preservation", () => {
     }
   });
 
-  it.each(["axis_insert", "axis_remove", "sort", "sheet_duplicate", "image_set", "image_remove", "chart_set"] as const)(
+  it.each(["axis_insert", "axis_remove", "sort", "sheet_duplicate", "chart_set"] as const)(
     "atomically rejects mixed drawing %s operations",
     async (kind) => {
       const engine = await openSpreadsheet(await mixedDrawingFixture(false));

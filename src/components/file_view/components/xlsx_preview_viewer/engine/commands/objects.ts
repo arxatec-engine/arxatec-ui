@@ -42,10 +42,18 @@ export function applyObjectOperation(
   journal: WorkbookJournal,
 ): boolean {
   if (operation.kind === "image_set") {
+    const previous = state.objects.images.find(
+      (image) => image.id === operation.image.id,
+    );
+    if (operation.requireExisting && !previous)
+      throw new Error("SPREADSHEET_IMAGE_MISSING");
     resolveAddress(state.workbook, state.sheets, operation.image);
     if (!state.media.has(operation.image.mediaId))
       throw new Error("SPREADSHEET_MEDIA_MISSING");
-    state.objects.images = replaceObject(state.objects.images, operation.image);
+    state.objects.images = replaceObject(state.objects.images, {
+      ...previous,
+      ...operation.image,
+    });
   } else if (operation.kind === "chart_set") {
     resolveAddress(state.workbook, state.sheets, operation.chart);
     assertSource(state, operation.chart.source);
@@ -103,11 +111,16 @@ export function applyObjectOperation(
     state.objects.pivots = replaceObject(state.objects.pivots, pivot);
     refreshWorkbookPivots(state, journal);
     state.calculationPending = true;
-  } else if (operation.kind === "image_remove")
+  } else if (operation.kind === "image_remove") {
+    if (
+      operation.requireExisting &&
+      !state.objects.images.some((image) => image.id === operation.id)
+    )
+      throw new Error("SPREADSHEET_IMAGE_MISSING");
     state.objects.images = state.objects.images.filter(
       (image) => image.id !== operation.id,
     );
-  else if (operation.kind === "chart_remove")
+  } else if (operation.kind === "chart_remove")
     state.objects.charts = state.objects.charts.filter(
       (chart) => chart.id !== operation.id,
     );

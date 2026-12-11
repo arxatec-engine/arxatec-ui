@@ -1,11 +1,18 @@
 import type { SpreadsheetEdit, SpreadsheetEditorLabels } from "./editing";
 
+export interface SpreadsheetInputChange {
+  start: number;
+  end: number;
+}
+
 export interface SpreadsheetCellDraft {
   id: string;
   position: () => { sheet: string; row: number; column: number } | null;
   commit: (input: string) => boolean;
   commitAsync?: (input: string) => Promise<boolean>;
   canEdit?: () => boolean;
+  captureReference?: (input: string, start: number, end: number) => void;
+  updateInput?: (input: string, change?: SpreadsheetInputChange) => void;
 }
 
 export interface SpreadsheetEditorController {

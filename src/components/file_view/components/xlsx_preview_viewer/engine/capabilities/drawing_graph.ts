@@ -8,6 +8,7 @@ import {
 import { elementChildren } from "./workbook_xml.js";
 import { unsupportedWorkbookFeature } from "./types.js";
 import { WORKBOOK_LIMITS } from "../domain/limits.js";
+import type { WorkbookImage } from "../domain/types.js";
 
 export interface PreservedDrawing {
   sheetPart: string;
@@ -17,6 +18,8 @@ export interface PreservedDrawing {
     kind: "shape" | "picture";
     mediaPart?: string;
     imageId?: string;
+    image?: Readonly<WorkbookImage>;
+    editable?: boolean;
   }[];
 }
 const sources = new WeakMap<WorkbookPackageContext, PreservedDrawing[]>();

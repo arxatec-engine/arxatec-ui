@@ -56,6 +56,9 @@ export interface WorkbookImage {
   width: number;
   height: number;
   description: string;
+  offsetX?: number;
+  offsetY?: number;
+  crop?: { left: number; top: number; right: number; bottom: number };
 }
 
 export interface WorkbookMedia {

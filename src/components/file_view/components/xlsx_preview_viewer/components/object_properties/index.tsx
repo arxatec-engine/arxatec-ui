@@ -45,7 +45,11 @@ export const SpreadsheetObjectProperties = ({ object, onEdit }: Props) => {
             void editor.apply({
               operations: [
                 image
-                  ? { kind: "image_set", image: { ...object, width, height } }
+                  ? {
+                      kind: "image_set",
+                      image: { ...object, width, height },
+                      requireExisting: true,
+                    }
                   : { kind: "chart_set", chart: { ...object, width, height } },
               ],
             });
@@ -55,6 +59,7 @@ export const SpreadsheetObjectProperties = ({ object, onEdit }: Props) => {
             {editor.labels.width}
             <Input
               type="number"
+              step="any"
               min={1}
               max={4096}
               required
@@ -66,6 +71,7 @@ export const SpreadsheetObjectProperties = ({ object, onEdit }: Props) => {
             {editor.labels.height}
             <Input
               type="number"
+              step="any"
               min={1}
               max={4096}
               required
@@ -88,10 +94,13 @@ export const SpreadsheetObjectProperties = ({ object, onEdit }: Props) => {
             onClick={() =>
               void editor.apply({
                 operations: [
-                  {
-                    kind: image ? "image_remove" : "chart_remove",
-                    id: object.id,
-                  },
+                  image
+                    ? {
+                        kind: "image_remove",
+                        id: object.id,
+                        requireExisting: true,
+                      }
+                    : { kind: "chart_remove", id: object.id },
                 ],
               })
             }

@@ -4,6 +4,11 @@ import { WORKBOOK_LIMITS } from "../domain/limits.js";
 import { unsupportedWorkbookFeature } from "./types.js";
 import { preservedDrawingSources } from "./drawing_graph.js";
 import { restorePreservedDrawing } from "./drawing_preservation.js";
+import {
+  initializeDrawingImage,
+  transformDrawingImage,
+} from "./drawing_image.js";
+import { cloneWorkbookElement } from "./workbook_xml.js";
 
 export const drawingShapeProfile: WorkbookFeatureProfile = {
   inspect(context) {
@@ -24,6 +29,7 @@ export const drawingShapeProfile: WorkbookFeatureProfile = {
       const available = state.objects.images.filter(
         (image) => image.sheetId === sheet?.id,
       );
+      const ambiguous = new Set<string>();
       if (state.objects.charts.some((chart) => chart.sheetId === sheet?.id))
         throw new Error("SPREADSHEET_DRAWING_INVALID");
       for (const anchor of source.anchors) {
@@ -32,7 +38,7 @@ export const drawingShapeProfile: WorkbookFeatureProfile = {
         const row = Number(xmlElements(from, "row")[0]?.textContent);
         const column = Number(xmlElements(from, "col")[0]?.textContent);
         const original = context.parts.get(anchor.mediaPart!)!;
-        const index = available.findIndex((image) => {
+        const matches = available.filter((image) => {
           const media = state.media.get(image.mediaId);
           return (
             image.rowId === sheet.rows[row] &&
@@ -41,8 +47,14 @@ export const drawingShapeProfile: WorkbookFeatureProfile = {
             media.bytes.every((byte, position) => byte === original[position])
           );
         });
+        if (matches.length > 1)
+          for (const image of matches) ambiguous.add(image.id);
+        const index = available.indexOf(matches[0]);
         if (index < 0) throw new Error("SPREADSHEET_DRAWING_INVALID");
-        anchor.imageId = available.splice(index, 1)[0].id;
+        const image = available.splice(index, 1)[0];
+        anchor.imageId = image.id;
+        anchor.editable = !ambiguous.has(image.id);
+        initializeDrawingImage(state, sheet!.id, anchor, image);
       }
       if (available.length) throw new Error("SPREADSHEET_DRAWING_INVALID");
     }
@@ -94,13 +106,23 @@ export const drawingShapeProfile: WorkbookFeatureProfile = {
           ].includes(operation.kind)
         )
           throw unsupportedWorkbookFeature("drawing_shapes");
+        if (operation.kind === "image_set") {
+          const anchor = source.anchors.find(
+            (entry) => entry.imageId === operation.image.id,
+          );
+          if (anchor)
+            transformDrawingImage(
+              state,
+              anchor,
+              operation.image,
+              cloneWorkbookElement(anchor.node, context.document(source.part)),
+            );
+        }
         if (
-          (operation.kind === "image_set" &&
-            source.anchors.some(
-              (anchor) => anchor.imageId === operation.image.id,
-            )) ||
-          (operation.kind === "image_remove" &&
-            source.anchors.some((anchor) => anchor.imageId === operation.id))
+          operation.kind === "image_remove" &&
+          source.anchors.some(
+            (entry) => entry.imageId === operation.id && !entry.editable,
+          )
         )
           throw unsupportedWorkbookFeature("drawing_shapes");
       }

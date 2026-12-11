@@ -7,9 +7,13 @@ import type {
   WorkbookPivot,
 } from "../../engine/domain/types.js";
 import type { SpreadsheetGridLayout, SpreadsheetSheet } from "../../types";
-import { spreadsheetObjectPosition, spreadsheetObjectVisible } from "../../utilities/objects/geometry";
+import {
+  spreadsheetObjectPosition,
+  spreadsheetObjectVisible,
+} from "../../utilities/objects/geometry";
 import { HEADER_HEIGHT, ROW_HEADER_WIDTH } from "../../constants/grid";
 import { SpreadsheetObjectFrame } from "../object_frame";
+import { SpreadsheetImageSurface } from "../image_surface";
 import { SpreadsheetChartSurface } from "../chart_surface";
 import { SpreadsheetChartControl } from "../chart_control";
 import { SpreadsheetPivotControl } from "../pivot_control";
@@ -31,8 +35,17 @@ export const SpreadsheetObjectLayer = ({ sheet, layout, scale }: Props) => {
       {editor.objects.images
         .filter((image) => image.sheetId === sheet.id)
         .map((image) => {
-          const position = spreadsheetObjectPosition(image, identity, layout);
-          if (!position || !spreadsheetObjectVisible(position, image, { layout, scale }))
+          const base = spreadsheetObjectPosition(image, identity, layout);
+          const position = base
+            ? {
+                left: base.left + (image.offsetX ?? 0) * scale,
+                top: base.top + (image.offsetY ?? 0) * scale,
+              }
+            : null;
+          if (
+            !position ||
+            !spreadsheetObjectVisible(position, image, { layout, scale })
+          )
             return null;
           return (
             <SpreadsheetObjectFrame
@@ -43,11 +56,9 @@ export const SpreadsheetObjectLayer = ({ sheet, layout, scale }: Props) => {
               layout={layout}
               scale={scale}
             >
-              <img
+              <SpreadsheetImageSurface
+                image={image}
                 src={editor.media[image.mediaId]}
-                alt={image.description}
-                draggable={false}
-                className="size-full object-contain"
               />
             </SpreadsheetObjectFrame>
           );
@@ -56,7 +67,10 @@ export const SpreadsheetObjectLayer = ({ sheet, layout, scale }: Props) => {
         .filter((chart) => chart.sheetId === sheet.id)
         .map((chart) => {
           const position = spreadsheetObjectPosition(chart, identity, layout);
-          if (!position || !spreadsheetObjectVisible(position, chart, { layout, scale }))
+          if (
+            !position ||
+            !spreadsheetObjectVisible(position, chart, { layout, scale })
+          )
             return null;
           return (
             <SpreadsheetObjectFrame

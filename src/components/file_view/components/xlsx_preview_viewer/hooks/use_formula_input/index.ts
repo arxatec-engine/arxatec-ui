@@ -1,7 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSpreadsheetEditing } from "../../contexts/editing";
 import { spreadsheetFormulaInput } from "../../utilities/formula_input";
-import type { SpreadsheetCellDraft } from "../../types/interaction";
+import type {
+  SpreadsheetCellDraft,
+  SpreadsheetInputChange,
+} from "../../types/interaction";
 import type { SpreadsheetSelection, SpreadsheetSheet } from "../../types";
 import { registerSpreadsheetDraft } from "../../utilities/editor/register_draft";
 
@@ -113,6 +116,8 @@ export const useFormulaInput = (
     row,
     column,
     commit,
+    captureReference: (input: string, start: number, end: number) =>
+      cell.current?.captureReference?.(input, start, end),
     cancel: () => {
       if (working.current || !editor) return false;
       dirty.current = false;
@@ -132,11 +137,12 @@ export const useFormulaInput = (
       commit();
       focused.current = false;
     },
-    change: (value: string) => {
+    change: (value: string, change?: SpreadsheetInputChange) => {
       if (!editor || editor.canRegisterDraft?.(owner) === false) return;
       if (!dirty.current && !cell.current)
         cell.current = editor?.beginCell?.(sheet.name, row, column) ?? null;
       draft.current = value;
+      cell.current?.updateInput?.(value, change);
       dirty.current = Boolean(working.current) || value !== original.current;
       setInput(value);
       registerSpreadsheetDraft(editor, owner, commit, dirty.current);

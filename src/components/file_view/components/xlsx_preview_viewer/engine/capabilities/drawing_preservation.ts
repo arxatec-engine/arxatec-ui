@@ -11,6 +11,7 @@ import {
 } from "../package/relationships.js";
 import { cloneWorkbookElement, elementChildren } from "./workbook_xml.js";
 import type { PreservedDrawing } from "./drawing_graph.js";
+import { transformDrawingImage } from "./drawing_image.js";
 
 export function restorePreservedDrawing(
   state: EngineState,
@@ -39,9 +40,13 @@ export function restorePreservedDrawing(
   const images = state.objects.images.filter(
     (image) => image.sheetId === sheet.id,
   );
-  const restored = source.anchors.map(({ node, kind, imageId }) => {
+  const restored = source.anchors.flatMap((anchor) => {
+    const { node, kind, imageId } = anchor;
+    const image = images.find((image) => image.id === imageId);
+    if (kind === "picture" && !image) return [];
     const copied = cloneWorkbookElement(node, document);
     if (kind === "picture") {
+      transformDrawingImage(state, anchor, image!, copied);
       const generated =
         generatedPictures[images.findIndex((image) => image.id === imageId)];
       if (!generated) throw new Error("SPREADSHEET_DRAWING_INVALID");
@@ -57,7 +62,7 @@ export function restorePreservedDrawing(
       );
       generated.parentNode!.removeChild(generated);
     }
-    return copied;
+    return [copied];
   });
   const used = new Set(
     restored.flatMap((node) =>

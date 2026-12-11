@@ -71,7 +71,26 @@ const anchor = {
   height: z.number().min(1).max(4096),
 };
 const image = z
-  .object({ ...anchor, mediaId: id, description: z.string().max(1000) })
+  .object({
+    ...anchor,
+    mediaId: id,
+    description: z.string().max(1000),
+    offsetX: z.number().finite().min(-1_000_000).max(1_000_000).optional(),
+    offsetY: z.number().finite().min(-1_000_000).max(1_000_000).optional(),
+    crop: z
+      .object({
+        left: z.number().min(0).max(1),
+        top: z.number().min(0).max(1),
+        right: z.number().min(0).max(1),
+        bottom: z.number().min(0).max(1),
+      })
+      .strict()
+      .refine(
+        (value) =>
+          value.left + value.right <= 0.99 && value.top + value.bottom <= 0.99,
+      )
+      .optional(),
+  })
   .strict();
 const chart = z
   .object({
@@ -233,8 +252,20 @@ const operations = z.discriminatedUnion("kind", [
       text: input.optional(),
     })
     .strict(),
-  z.object({ kind: z.literal("image_set"), image }).strict(),
-  z.object({ kind: z.literal("image_remove"), id }).strict(),
+  z
+    .object({
+      kind: z.literal("image_set"),
+      image,
+      requireExisting: z.literal(true).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("image_remove"),
+      id,
+      requireExisting: z.literal(true).optional(),
+    })
+    .strict(),
   z.object({ kind: z.literal("chart_set"), chart }).strict(),
   z.object({ kind: z.literal("chart_remove"), id }).strict(),
   z.object({ kind: z.literal("pivot_set"), pivot }).strict(),
