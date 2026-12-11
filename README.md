@@ -697,7 +697,7 @@ in a deferred, self-contained worker, with notices in
 `dist/assets/spreadsheet-licenses.txt`. Storybook includes local/URL parity,
 styled fixtures, converted/basic XLS, a large sheet and an upload/URL playground.
 
-### Editable Excel workbook (1.1.0 candidate)
+### Advanced editable Excel workbook (1.2.0)
 
 ```tsx
 import {
@@ -711,6 +711,7 @@ const editorRef = useRef<SpreadsheetEditorHandle>(null);
   ref={editorRef}
   file={file}
   labels={labels}
+  advancedLabels={advancedLabels}
   currencyFormat={'"S/ "#,##0.00'}
   onReady={setReady}
   onChange={setRevision}
@@ -719,53 +720,120 @@ const editorRef = useRef<SpreadsheetEditorHandle>(null);
 const bytes = await editorRef.current!.save();
 ```
 
-The application supplies the pencil, permissions, Save/Cancel actions and
-persistence. `save()` exports an XLSX snapshot without uploading it. Platform
-replaces the same authorized file using its opening revision. The input `File`
-identifies an immutable editing session; changing it resets the draft. Workbook
-internals stay private so consumers cannot accidentally replace a workbook with
-the lossy preview projection. `onChange` reports pending revisions, including
-uncommitted cell input; `getRevision()` commits that input before returning a
-snapshot revision. `focus()` returns focus to the grid. Opening and exporting
-are deferred separately, and closing a session cancels its workers.
+The 1.1.0 props, ref and callbacks remain compatible. Applications own permissions,
+translated copy, persistence and document-level controls. `save()` returns XLSX
+bytes, `flush()` waits for local requests and submitted work, and `saveRecovery()`
+exports readable local content when calculation or synchronization cannot finish.
+Changing the input `File` starts a new session. `onChange` includes uncommitted
+cell input; `getRevision()` commits that input before returning its revision.
+Closing releases the worker and media URLs.
 
-All existing visible sheets share one draft. Double-click, Enter, F2 or typing
-starts cell editing. Enter/Tab commits, Escape cancels the cell input, and
-Delete/Backspace clears selected values while keeping formats. Plain-text TSV
-paste supports quoted multiline fields. The compact formatting popover changes
-font, size, bold/italic/underline/strike, text/fill colors, alignment, wrapping,
-number/date/percentage/currency formats and simple borders. Row/column dimensions
-and safe merge/unmerge apply to the selection. Currency format is consumer-owned;
-the default uses dollars. Existing workbook number formats stay intact unless
-explicitly changed. The original full workbook is loaded for export; hidden
-sheets, unrelated styles and values are retained. An unchanged export returns
-the original bytes exactly.
+The editor uses the compact Home/Insert/Data ribbon. Home exposes font, alignment,
+number precision and cell actions; Insert separates links/images from charts and
+pivots; Data exposes row/column structure and dimensions. Visible captions remain
+localized while descriptive accessible names stay stable. Search and the address
+box navigate the current sheet, including virtual cells, without editing it.
+Navigation retains stable selection identities and publishes real presence when a
+collaboration port exists. Classic read-only previews use their own larger limits;
+core-backed workbooks retain the engine's 20,000×512 address budget.
 
-Existing data connections and query-table parts are retained as opaque package
-data, without refreshing or editing their sources. Known workbook location and
-chart-reference metadata is also retained. Save remaps worksheet relationships,
-preserves these parts byte-for-byte and updates the workbook calculation flag;
-it does not reconstruct those features from the grid model.
+`appearance="light"` opts into the light spreadsheet surface used by the product's
+reference design, including its portaled controls. The default `"inherit"` keeps
+consumer theme behavior. The viewer, editor and Office adapter accept it. Selection
+uses its own blue accent, independently of the consumer's primary action color.
+Sheet actions keep pending state, reject duplicate submits and navigate only after
+acceptance; accepted creation can await the next projection. Keyboard Escape
+cancels a formula draft and focus can move to its cancel control without saving.
+Literal numeric/boolean/date/formula text retains its explicit input escape.
 
-Formula expressions can be edited. There is no browser calculation engine.
-Value/formula changes invalidate cached formula results across the workbook,
-including hidden sheets, and request recalculation when opened in a compatible
-spreadsheet application. The grid displays pending expressions instead of stale
-results. Format-only changes retain cached results and request recalculation.
+`toolbarActions` accepts consumer-owned content inside the floating toolbar.
+It replaces the default download action while keeping zoom and selection-copy
+controls. Applications can compose presence, connection state and editing actions
+without putting authentication or document services into the viewer. Without
+this slot the existing standalone toolbar remains unchanged.
 
-Editing is limited to XLSX, 20 MiB, 50 sheets, 20,000 rows, 512 columns,
-100,000 cells across the workbook (including initialized styled empty cells),
-5,000 editing operations and 30 seconds per worker. ZIP expansion is bounded
-before parsing by streaming actual entry contents. Editing requires native
-`ReadableStream` and `DecompressionStream` with `deflate-raw` support. Workbook
-and sheet protection, manual calculation mode, array formulas, conditional formatting and
-unrecognized package parts such as drawings, charts, tables, comments or macros
-reject editing rather than silently losing them. Unrecognized inline workbook,
-worksheet and style extensions are also rejected. The existing preview stays
-available in the consumer. XLS remains a basic read-only preview. Sheet
-creation/removal/reordering, advanced tools and automatic calculation are future
-work. Stories include `XlsxDocumentEditor/BasicWorkbook` with save and reopen in
-memory and an unsupported-file state.
+The browser owns a persistent worker for parsing, mutations, formula calculation,
+charts, pivot reports and local export. The main thread renders a virtualized
+projection and applies cell patches. The private portable engine also runs in
+Service for authoritative validation and durable materialization; no workbook
+state is uploaded by this component without a consumer callback. Startup imports
+remain independent of this deferred `/file-view/xlsx` entry.
+
+| Surface               | Available behavior                                                                                                                 |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Cells and formulas    | Typed values, formula bar, TSV paste, automatic formula results, named references, links and safe merge/unmerge                    |
+| Formatting            | Font, emphasis, colors, alignment, wrap, number/date/percentage/currency formats, borders and row/column dimensions                |
+| Sheets and structure  | Add, rename, duplicate, reorder, delete and show/hide sheets; insert/remove rows or columns; sort a selected range                 |
+| Images                | Insert PNG/JPEG, move, resize and remove; description updates through object operations                                            |
+| Charts                | Native column, bar, line, pie, area and scatter charts; edit source/title/size, move and remove                                    |
+| Pivot tables          | Select source/destination, rows/columns, multiple sum/count/average/min/max measures, typed value-list filters, refresh and remove |
+| Collaboration adapter | Stable cell/range identities, canonical replay, pending batches, read-only mode and presence overlays                              |
+
+Double-click, Enter, F2 or typing starts cell editing. Enter/Tab commits, Escape
+cancels, and Delete/Backspace clears selected values without clearing formats.
+While entering a formula, click a cell where an operand is expected to insert its
+reference, or drag across cells to insert a range such as `E4:E5`. Typing an operator
+continues the expression; Enter submits it to the original editing cell. The name
+box shows the complete rectangular selection. Quoted formula text and read-only
+selection do not enter this reference mode. Non-contiguous multi-area selection
+and automatic function completion are not provided.
+A draft captures the cell identity when editing starts, so a remote insertion
+cannot redirect it to a different cell. The formula bar retains uncommitted input
+through remote changes. Pivot output is owned by its report: ordinary edits or
+structural changes cannot overwrite it. Report growth that would collide with
+another value leaves the previous report intact and offers recovery export.
+
+For shared editing, pass a `SpreadsheetCollaboration` port and optional `peers`.
+The consumer supplies `initial`, `submit` and `subscribe`, and handles pending,
+busy, selection and error callbacks. `submit` resolves only after a durable
+server ACK. Frames can include a compacted snapshot and confirmed IDs; ACK IDs
+must remain confirmed even when there are no delta updates. Keep transaction IDs,
+bytes, range anchors, formula references and paste destination IDs unchanged on
+retry. The consumer performs authentication, authorization, admission and
+reconnect repair. `readOnly` uses the same projection without editing controls.
+Cell and formula drafts wait for local worker acceptance before closing. Dirty
+drafts keep their stable target during read-only/disconnect transitions; only
+their current owner can clear them. A revision counts queued local intent and
+does not prove durable persistence. `flush()` waits for the draft and outgoing
+work and rejects on failure or unconfirmed batches.
+
+Normal download never substitutes recovery automatically. The explicit recovery
+action is required when synchronization has failed; normal export rejects that
+failure. The recovery
+action names its file `*.recovery.xlsx` and exports accepted local workbook state,
+including pending batches, without applying or clearing text still being edited.
+Copy that text separately or confirm it before a normal save. Recovery may keep
+pending calculation and the last successful pivot report; it is not a server ACK.
+The complete engine contract is in [engine/README.md](src/components/file_view/components/xlsx_preview_viewer/engine/README.md).
+
+The core limits input to 20 MiB, 50 sheets, 20,000 rows, 512 columns and 100,000
+initialized cells, including styled empty cells. Each transaction has at most
+1,000 operations and an aggregate 100,000-cell budget. Pivot sources share a
+100,000-cell budget. ZIP expansion is streamed and bounded before parsing;
+`ReadableStream` and `DecompressionStream` with `deflate-raw` are required.
+PNG/JPEG files have separate byte, dimension and pixel limits. There are at most
+40 distinct active image parts and 32 MiB of image bytes; up to 100 image
+placements can reuse those parts. Import counts all original image parts,
+including unreferenced ones. Transactions enforce the active-part budget before
+acceptance. Service tests also exercise materialization at this boundary.
+Worker requests
+have a 30-second deadline. Service applies its own upload/extraction limits.
+
+Native formula expressions, charts, pivot caches, images and relationships are
+written as standard OOXML. Identity metadata is supplemental. Data connections
+and query tables are preserved without refreshing their sources. Empty autofilter
+ranges, hidden dimensions and frozen view metadata survive export and structural
+changes; the browser grid does not yet implement frozen panes or sheet autofilter
+criteria. Protected workbooks/sheets, native autofilter criteria, unsupported
+chart layouts, native structured tables, advanced pivot filters/grouping, slicers, VML, macros and embedded
+objects reject editing. Consumers can retain the authorized read-only preview.
+XLS remains read-only. Formula and visual compatibility are limited to supported
+features; this is not a complete implementation of Microsoft Excel.
+
+Stories include `XlsxDocumentEditor/BasicWorkbook`, `AdvancedWorkbook`,
+`AdvancedReadOnly` and an unsupported-file state. The advanced synthetic workbook
+contains a cross-sheet formula, image, native chart and pivot table, and supports
+save and reopen in memory.
 
 ### PowerPoint preview from a file or URL (0.1.85)
 
@@ -884,3 +952,48 @@ They compose the general controls provided by this package, and their screen
 changes are delivered with the application. Icons, thumbnail presentation, shared
 explorer primitives and generic file viewers remain in this kit.
 The `Calendar` date-picker primitive remains part of this kit.
+
+### Local 1.2 workbook compatibility and reading controls
+
+The editor and read-only XLSX viewer accept
+`renderToolbar({ scale, setScale, onDownload })` for application-owned reading
+controls. It replaces the default floating controls while native keyboard cell
+copy remains available. `toolbarActions` retains its existing additive behavior.
+URL previews accept a logical `sourceId` and optional `revision`. A rotated URL
+revalidates bytes without reparsing identical content or remounting the workspace;
+changed content, file identity, access failures and aborted requests remain distinct.
+
+The [portable core](src/components/file_view/components/xlsx_preview_viewer/engine/README.md)
+uses compiled compatibility profiles for workbook location metadata, externalBook
+links/names and simple native shape/picture preservation. External data is never
+fetched. Affected formulas keep typed caches and report pending external
+calculation; shapes remain in downloads but are not drawn in the grid.
+`onUnsupportedFeature` provides typed operation diagnostics. Unknown MC content,
+macros and unsupported transformations remain blocked. This candidate is local;
+these contracts do not update a registry consumer by themselves.
+
+The local 1.2 candidate also edits supported original PNG/JPEG pictures in mixed
+shape drawings: move within their sheet, resize and remove while retaining native
+anchor type, offsets, crop, IDs and stacking order. Native geometry supersedes old
+placeholder dimensions in identity metadata. Shape, rotation and mirror editing
+remain unsupported; unsafe axes, sheet and chart transformations keep their guards.
+Picture updates/removals emitted by the UI require an existing object, preventing
+a late operation from restoring an image deleted by another author. Both browser
+and Service must use the matching private core 0.1.4. Pixel placement follows the
+grid's row/column metrics and does not certify every font or native Excel layout.
+
+The editor selects pictures with a visible frame and eight resize handles.
+Picture movement stores pixel offsets within cells and keeps its preview until
+the local worker accepts the operation. Arrow keys move selected pictures by one
+pixel (Shift: ten); chart arrows move by cells. Delete requires the selected
+object to still exist. The size panel opens with the current dimensions and
+closes only after acceptance.
+
+The formula bar and direct cell editing use the first anchored cell of a
+rectangular selection as their destination. AutoSum prepares `SUM` in the first
+empty, unmerged cell below the selected range, or infers adjacent numbers above
+or to the left of an empty result cell. It never overwrites occupied cells.
+The function picker offers SUM, AVERAGE, MIN, MAX and COUNT. Prepared formulas
+remain drafts until confirmation; the helper identifies the result cell and
+warns about direct circular references. Draft ownership and qualified references
+remain attached to the original sheet when the visible sheet changes.

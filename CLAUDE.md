@@ -77,8 +77,9 @@ removing the setup exception silently restores the default worker in consumers.
 ## Version and publication
 
 Every publishable change bumps `package.json#version` in the same commit. Keep the
-existing exports and default behavior compatible. Reverified on 2026-11-25 with
-`npm view arxatec-ui version`: the registry reports **1.0.0**. Source includes
+existing exports and default behavior compatible. Reverified on 2026-12-04 with
+`npm view arxatec-ui version`: the registry reports **1.1.0**. The local
+source candidate is **1.2.0**, validated separately from the installed consumer. Source includes
 unified local and remote Word and Excel previews, with consumer-owned DOC/ODT
 and XLS conversion. XLSX is parsed in a deferred, self-contained worker; XLS
 without a converter retains a basic view in the same grid. Excel includes empty
@@ -131,15 +132,25 @@ also accepts a download callback.
 Source numbering extends to at least 100 lines and 20 empty lines after the file,
 and fills taller viewports at the current text size. Extra rows are visual only;
 copy and download use the original content.
-Candidate **1.1.0** adds `FileXlsxDocumentEditor` to `/file-view/xlsx`: one draft
-across visible sheets, typed values and formula expressions, compact formatting,
-bounded worker export and an imperative save/revision/focus contract. Applications
-own the pencil, persistence and discard flow. XLS remains read-only. Unsupported
-workbook parts reject editing, except data connections, query tables and known
-workbook metadata, which are preserved without refresh. Automatic formula
-calculation is future work.
-See the current scope and limits in README. Validate a candidate tarball before
-a registry consumer update.
+Published **1.1.0** introduced `FileXlsxDocumentEditor` and its imperative
+save/revision/focus contract. Candidate **1.2.0** retains that API and adds the
+persistent browser workbook worker, formula calculation, sheet/axis operations,
+links, images, six chart types and pivot tables. Stable identities and anchored
+commands support shared editing through a consumer-owned collaboration port.
+The portable private core is also packaged as an ESM/CommonJS vendor artifact
+for Service validation/materialization; it imports no application API or auth.
+Heavy calculation stays out of Service's interactive mutation lane.
+
+The public Excel contract and supported-feature limits live in README. Unsupported
+workbooks can retain the authorized read-only preview in their consumer. Native
+structured tables, autofilter criteria and browser frozen-pane/filter interaction
+are outside this candidate. Native interoperability checks do not certify full Excel fidelity.
+
+Tailwind's published `@source` scan excludes worker bundles, source maps and assets.
+Those contain engine code rather than UI class names; scanning the inline engine
+can stall consumer CSS builds. The advanced and read-only stories include a
+synthetic native chart/image/pivot workbook and cross-sheet formula.
+Validate the tarball before a registry consumer update.
 
 1. Work directly on `main`, as requested by the owner. Do not create branches
    or PRs unless explicitly requested; deliver remote changes directly to `main`.
@@ -154,8 +165,12 @@ Use an isolated temporary tarball checkout to validate a consumer before publica
 not reach the production consumer. State exactly which publication steps ran in
 `docs/shipped/YYYY_Wnn.md`.
 
-Reverified on 2026-11-25: Lawyer Platform's working tree declares and locks
-registry **1.0.0**. Candidate tarballs are validated in isolated copies; the
+Reverified on 2026-12-04: Lawyer Platform's working tree declares and locks
+registry **1.1.0**, with its existing local template/scroll patch. The candidate
+source incorporates that patch, including custom download errors. New Platform
+spreadsheet collaboration source needs UI **1.2.0**; validate it in the isolated
+candidate, then publish UI and update the real registry dependency before shipping
+Platform. Remove the superseded patch together with that consumer update. Candidate tarballs are validated in isolated copies; the
 weekly delivery entries identify each validation baseline. A tarball fixture
 does not update a registry consumer.
 Earlier local migration links are historical.

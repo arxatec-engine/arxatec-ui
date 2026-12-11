@@ -38,7 +38,7 @@ export const SpreadsheetEditingCell = ({ grid, className }: Props) => {
       }}
     >
       <SpreadsheetCellInput
-        key={`${editing.row}:${editing.column}`}
+        key={editing.draft?.id ?? `${editing.row}:${editing.column}`}
         editing={editing}
         sheet={grid.sheet.name}
       />

@@ -18,6 +18,8 @@ export type TemplateViewerHandle = FileTemplateViewerHandle;
 export interface FileTemplateViewerFeatures {
   /** Botón "Guardar como": crea un archivo nuevo en la biblioteca del anfitrión. */
   saveAs?: boolean;
+  scrollArea?: boolean;
+  showAnnotationIcons?: boolean;
 }
 
 export interface ContentProps {
@@ -26,6 +28,7 @@ export interface ContentProps {
   fileName?: string;
   api: FileTemplateViewerApi;
   features?: FileTemplateViewerFeatures;
+  describeError?: (error: unknown) => string | undefined;
   onLoadingChange?: FileViewLoadingChangeHandler;
 }
 
