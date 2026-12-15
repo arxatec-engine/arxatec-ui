@@ -67,6 +67,12 @@ export const SpreadsheetGridRow = ({ rowIndex, grid, className }: Props) => {
 
       <div
         role="rowheader"
+        data-selected={
+          (grid.range &&
+            row >= grid.range.startRow &&
+            row <= grid.range.endRow) ||
+          undefined
+        }
         aria-colindex={1}
         className="sticky left-0 z-10 flex items-center justify-center border-b border-r border-border bg-muted text-muted-foreground text-xs select-none"
         style={{

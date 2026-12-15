@@ -130,6 +130,7 @@ export function selectionGeometry({
     top: HEADER_HEIGHT + rows.offsets[startRow],
     width: columns.offsets[endColumn] - columns.offsets[startColumn],
     height: rows.offsets[endRow] - rows.offsets[startRow],
-    backgroundColor: "color-mix(in srgb, var(--primary) 12%, transparent)",
+    backgroundColor:
+      "color-mix(in srgb, var(--spreadsheet-selection, var(--primary)) 6%, transparent)",
   };
 }

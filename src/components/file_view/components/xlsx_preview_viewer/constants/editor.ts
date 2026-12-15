@@ -10,6 +10,11 @@ export const SPREADSHEET_EDITOR_LIMITS = {
 
 export const SPREADSHEET_EDITOR_LABELS: SpreadsheetEditorLabels = {
   ...SPREADSHEET_LABELS,
+  ribbon: "Spreadsheet tools",
+  home: "Home",
+  insert: "Insert",
+  data: "Data",
+  cells: "Cells",
   editCell: "Edit cell",
   formatting: "Cell formatting",
   font: "Font",
@@ -49,8 +54,11 @@ export const SPREADSHEET_EDITOR_LABELS: SpreadsheetEditorLabels = {
   unmerge: "Unmerge cells",
   clear: "Clear values",
   apply: "Apply",
-  calculationPending:
-    "Formula results are pending recalculation in a compatible spreadsheet application.",
+  preservedDrawingNotice:
+    "Original shapes are preserved in downloaded copies but are not rendered in this view.",
+  externalCalculationPending:
+    "External formulas retain their last result. Linked workbook data has not been refreshed.",
+  calculationPending: "Calculating formulas…",
   editError: "This change could not be applied.",
   unsupported:
     "This workbook contains features that this editor cannot safely preserve.",

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 
 import {
@@ -13,17 +13,22 @@ import {
   visibleGridLayout,
 } from "../../utilities/grid_layout";
 import type { SpreadsheetSheet } from "../../types";
+import { useSpreadsheetAdvanced } from "../../contexts/advanced";
 import { useSpreadsheetEditing } from "../../contexts/editing";
 import { SPREADSHEET_EDITOR_LIMITS } from "../../constants/editor";
 
 export const useSpreadsheetViewport = (
   sheet: SpreadsheetSheet,
   scale: number,
+  requested?: { row: number; column: number },
 ) => {
   const viewportRef = useRef<HTMLDivElement>(null);
   const editing = useSpreadsheetEditing();
-  const maxRows = editing ? SPREADSHEET_EDITOR_LIMITS.rows : MAX_ROWS;
-  const maxColumns = editing ? SPREADSHEET_EDITOR_LIMITS.columns : MAX_COLUMNS;
+  const advanced = useSpreadsheetAdvanced();
+  const maxRows =
+    editing || advanced ? SPREADSHEET_EDITOR_LIMITS.rows : MAX_ROWS;
+  const maxColumns =
+    editing || advanced ? SPREADSHEET_EDITOR_LIMITS.columns : MAX_COLUMNS;
   const [rowExtent, setRowExtent] = useState(100);
   const [columnExtent, setColumnExtent] = useState(26);
   const defined = useMemo(
@@ -33,10 +38,13 @@ export const useSpreadsheetViewport = (
     }),
     [sheet],
   );
-  const rowCount = Math.min(maxRows, Math.max(rowExtent, defined.rows + 50));
+  const rowCount = Math.min(
+    maxRows,
+    Math.max(rowExtent, defined.rows + 50, (requested?.row ?? 0) + 20),
+  );
   const columnCount = Math.min(
     maxColumns,
-    Math.max(columnExtent, defined.columns + 10),
+    Math.max(columnExtent, defined.columns + 10, (requested?.column ?? 0) + 10),
   );
   const rows = useMemo(
     () => axis(rowCount, sheet.rows, sheet.defaultRowHeight, scale),
@@ -100,9 +108,12 @@ export const useSpreadsheetViewport = (
     virtualColumns,
     ...visibleGridLayout(sheet, rows, columns, virtualRows, virtualColumns),
   };
-  const scrollToPosition = (rowIndex: number, columnIndex: number) => {
-    rowVirtualizer.scrollToIndex(rowIndex, { align: "auto" });
-    columnVirtualizer.scrollToIndex(columnIndex, { align: "auto" });
-  };
+  const scrollToPosition = useCallback(
+    (rowIndex: number, columnIndex: number) => {
+      rowVirtualizer.scrollToIndex(rowIndex, { align: "auto" });
+      columnVirtualizer.scrollToIndex(columnIndex, { align: "auto" });
+    },
+    [rowVirtualizer, columnVirtualizer],
+  );
   return { viewportRef, layout, scrollToPosition };
 };

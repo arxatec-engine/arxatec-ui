@@ -33,6 +33,8 @@
     "src/**/*.test.*",
     "src/__tests__/**/*",
     "src/**/*.stories.tsx",
-    "src/**/*.stories.ts"
+    "src/**/*.stories.ts",
+    "src/**/engine/test/**",
+    "src/**/engine/dist/**"
   ]
 }

@@ -1,25 +1,19 @@
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
+import type { SpreadsheetAdvancedLabels } from "../constants/advanced";
+import type { WorkbookCapabilities } from "../engine/capabilities/types.js";
+import type {
+  SpreadsheetCollaboration,
+  SpreadsheetPeer,
+} from "./collaboration";
 
-import type { FileXlsxPreviewViewerLabels, SpreadsheetMerge } from ".";
+import type {
+  FileXlsxPreviewViewerLabels,
+  SpreadsheetMerge,
+  SpreadsheetToolbarRenderer,
+} from ".";
 
-export interface SpreadsheetCellFormat {
-  fontName?: string;
-  fontSize?: number;
-  bold?: boolean;
-  italic?: boolean;
-  underline?: boolean;
-  strike?: boolean;
-  color?: string;
-  fill?: string;
-  horizontal?: "left" | "center" | "right" | "justify";
-  vertical?: "top" | "middle" | "bottom";
-  wrap?: boolean;
-  indent?: number;
-  numberFormat?: string;
-  border?:
-    "none" | "thin" | "medium" | "thick" | "dotted" | "dashed" | "double";
-  borderColor?: string;
-}
+export type { CellFormat as SpreadsheetCellFormat } from "../engine/domain/types.js";
+import type { CellFormat as SpreadsheetCellFormat } from "../engine/domain/types.js";
 
 export type SpreadsheetEdit =
   | { kind: "cell"; sheet: string; row: number; column: number; input: string }
@@ -50,9 +44,21 @@ export interface SpreadsheetEditorHandle {
   save: () => Promise<Uint8Array<ArrayBuffer>>;
   getRevision: () => number | null;
   focus: () => void;
+  flush?: () => Promise<void>;
+  saveRecovery?: () => Promise<Uint8Array<ArrayBuffer>>;
 }
 
 export interface SpreadsheetEditorLabels extends FileXlsxPreviewViewerLabels {
+  ribbon?: string;
+  increaseFontSize?: string;
+  decreaseFontSize?: string;
+  increaseDecimals?: string;
+  decreaseDecimals?: string;
+  compatibility?: string;
+  home?: string;
+  insert?: string;
+  data?: string;
+  cells?: string;
   editCell: string;
   formatting: string;
   font: string;
@@ -93,17 +99,28 @@ export interface SpreadsheetEditorLabels extends FileXlsxPreviewViewerLabels {
   clear: string;
   apply: string;
   calculationPending: string;
+  externalCalculationPending?: string;
+  preservedDrawingNotice?: string;
   editError: string;
   unsupported: string;
 }
 
 export interface FileXlsxDocumentEditorProps {
+  appearance?: import("../contexts/appearance").SpreadsheetAppearance;
   file: File;
+  toolbarActions?: ReactNode;
+  renderToolbar?: SpreadsheetToolbarRenderer;
+  readOnly?: boolean;
+  collaboration?: SpreadsheetCollaboration;
+  peers?: SpreadsheetPeer[];
+  advancedLabels?: Partial<SpreadsheetAdvancedLabels>;
   className?: string;
   labels?: Partial<SpreadsheetEditorLabels>;
   currencyFormat?: string;
   ref?: Ref<SpreadsheetEditorHandle>;
+  onDownload?: () => void | Promise<void>;
   onReady?: (ready: boolean) => void;
   onChange?: (revision: number) => void;
   onError?: (error: Error) => void;
+  onUnsupportedFeature?: (capabilities: WorkbookCapabilities) => void;
 }

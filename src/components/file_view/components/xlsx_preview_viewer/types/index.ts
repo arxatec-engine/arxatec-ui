@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { FileViewLoadingChangeHandler } from "../../../types";
 import type { SpreadsheetCellFormat } from "./editing";
 import type { SpreadsheetCellEditing } from "./interaction";
+import type { WorkbookCapabilities } from "../engine/capabilities/types.js";
 
 export type FileSpreadsheetConverter = (
   file: File,
@@ -10,6 +11,10 @@ export type FileSpreadsheetConverter = (
 ) => Promise<Blob>;
 
 export type FileXlsxPreviewViewerProps = {
+  appearance?: import("../contexts/appearance").SpreadsheetAppearance;
+  sourceId?: string;
+  revision?: string;
+  renderToolbar?: SpreadsheetToolbarRenderer;
   className?: string;
   labels?: Partial<FileXlsxPreviewViewerLabels>;
   fileName?: string;
@@ -24,6 +29,7 @@ export type FileXlsxPreviewViewerProps = {
 } & ({ file: File; url?: never } | { url: string; file?: never });
 
 export interface SpreadsheetCell {
+  hyperlink?: string;
   text: string;
   style: CSSProperties;
   formula?: string;
@@ -46,6 +52,8 @@ export interface SpreadsheetMerge {
 }
 
 export interface SpreadsheetSheet {
+  state?: "visible" | "hidden" | "veryHidden";
+  id?: string;
   name: string;
   rowCount: number;
   columnCount: number;
@@ -58,10 +66,21 @@ export interface SpreadsheetSheet {
 }
 
 export interface SpreadsheetWorkbook {
+  capabilities?: WorkbookCapabilities;
   sheets: SpreadsheetSheet[];
   basic: boolean;
   calculationPending?: boolean;
 }
+
+export interface SpreadsheetToolbarControls {
+  searchControl?: ReactNode;
+  scale: number;
+  setScale: (scale: number) => void;
+  onDownload?: () => void;
+}
+export type SpreadsheetToolbarRenderer = (
+  controls: SpreadsheetToolbarControls,
+) => ReactNode;
 
 export interface SpreadsheetPosition {
   row: number;
@@ -91,7 +110,27 @@ export type SpreadsheetWorkerResult =
   | { error: string; workbook?: never };
 
 export interface FileXlsxPreviewViewerLabels {
+  zoom?: string;
+  copyAction?: string;
   toolbar: string;
+  formula?: string;
+  autoSum?: string;
+  insertFunction?: string;
+  formulaResult?: string;
+  formulaHelp?: string;
+  circularReference?: string;
+  search?: string;
+  searchPlaceholder?: string;
+  previousMatch?: string;
+  nextMatch?: string;
+  noMatches?: string;
+  closeSearch?: string;
+  cellAddress?: string;
+  previousSheet?: string;
+  nextSheet?: string;
+  cell?: string;
+  cancelEdit?: string;
+  confirmEdit?: string;
   errorTitle: string;
   errorDescription: string;
   retry: string;
@@ -111,6 +150,7 @@ export interface FileXlsxPreviewViewerLabels {
 }
 
 export interface SpreadsheetGridProps {
+  navigationTarget?: SpreadsheetPosition;
   sheet: SpreadsheetSheet;
   scale: number;
   selection: SpreadsheetSelection | null;

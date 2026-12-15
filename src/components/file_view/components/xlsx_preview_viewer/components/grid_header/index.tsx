@@ -2,16 +2,18 @@ import { cn } from "@/utilities/class";
 
 import { HEADER_HEIGHT, ROW_HEADER_WIDTH } from "../../constants/grid";
 import { columnLabel } from "../../utilities/column_label";
-import type { SpreadsheetGridLayout } from "../../types";
+import type { SpreadsheetGridLayout, SpreadsheetSelection } from "../../types";
 
 interface Props {
   layout: SpreadsheetGridLayout;
+  selection?: SpreadsheetSelection | null;
   className?: string;
 }
 
 export const SpreadsheetGridHeader = ({
   layout: { virtualColumns, columns },
   className,
+  selection,
 }: Props) => (
   <div
     data-slot="spreadsheet-header"
@@ -27,6 +29,14 @@ export const SpreadsheetGridHeader = ({
       <div
         key={index}
         role="columnheader"
+        data-selected={
+          (selection &&
+            columns.indices[index] >=
+              Math.min(selection.anchor.column, selection.focus.column) &&
+            columns.indices[index] <=
+              Math.max(selection.anchor.column, selection.focus.column)) ||
+          undefined
+        }
         aria-colindex={columns.indices[index] + 2}
         className="absolute top-0 flex items-center justify-center border-b border-r border-border text-xs select-none"
         style={{

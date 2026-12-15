@@ -1,3 +1,5 @@
+import { ScrollArea } from "@/components/scroll_area";
+import type { PointerEventHandler } from "react";
 import type { Props } from "../../types";
 import { useMemo, useState, useCallback } from "react";
 import { Document, pdfjs } from "react-pdf";
@@ -24,6 +26,7 @@ const PdfTemplateViewerContent = ({
   onShapeDrawToolChange,
   onDocumentPagesLoaded,
   scrollContainerRef,
+  scrollArea,
   onPageViewportAtScaleOne,
   onLoadingChange,
 }: Props) => {
@@ -59,54 +62,70 @@ const PdfTemplateViewerContent = ({
 
   if (error) return <ErrorState />;
 
+  const clearSelection: PointerEventHandler<HTMLDivElement> = (event) => {
+    if (
+      event.target instanceof Element &&
+      !event.target.closest(
+        "[data-annotation-box], .konvajs-content, .moveable-control-box, .moveable-line, .moveable-control, .moveable-area, .moveable-padding",
+      )
+    )
+      onClearSelection();
+  };
+  const content = (
+    <Document
+      file={url}
+      onLoadSuccess={onLoadSuccess}
+      onLoadError={onLoadError}
+      loading={null}
+      options={options}
+    >
+      {numPages > 0 && (
+        <PdfTemplatePageRow
+          pageNumber={displayPage}
+          scale={scale}
+          pageWidthAtScale1={pageWidthAtScale1}
+          pageHeightAtScale1={pageHeightAtScale1}
+          annotations={annotations}
+          annotationAssetUrls={annotationAssetUrls}
+          selectedId={selectedId}
+          shapeDrawTool={shapeDrawTool}
+          createShapeLabel={createShapeLabel}
+          onSelect={onSelect}
+          onClearSelection={onClearSelection}
+          onChangeText={onChangeTextAnnotation}
+          onChangeShape={onChangeShapeAnnotation}
+          onShapeDrawToolChange={onShapeDrawToolChange}
+          onPageViewportAtScaleOne={onPageViewportAtScaleOne}
+        />
+      )}
+    </Document>
+  );
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-accent">
-      <div
-        ref={scrollContainerRef}
-        className="flex min-h-0 w-full flex-1 justify-center overflow-auto overscroll-contain p-6 pb-24"
-        onPointerDownCapture={(e) => {
-          const el = e.target as HTMLElement | null;
-          if (!el?.closest) return;
-          if (el.closest("[data-annotation-box]")) return;
-          if (el.closest(".konvajs-content")) return;
-          if (
-            el.closest(
-              ".moveable-control-box, .moveable-line, .moveable-control, .moveable-area, .moveable-padding",
-            )
-          ) {
-            return;
-          }
-          onClearSelection();
-        }}
-      >
-        <Document
-          file={url}
-          onLoadSuccess={onLoadSuccess}
-          onLoadError={onLoadError}
-          loading={null}
-          options={options}
+      {scrollArea ? (
+        <ScrollArea
+          type="auto"
+          viewportRef={scrollContainerRef}
+          horizontal
+          className="min-h-0 flex-1"
+          data-template-pdf-scroll
         >
-          {numPages > 0 && (
-            <PdfTemplatePageRow
-              pageNumber={displayPage}
-              scale={scale}
-              pageWidthAtScale1={pageWidthAtScale1}
-              pageHeightAtScale1={pageHeightAtScale1}
-              annotations={annotations}
-              annotationAssetUrls={annotationAssetUrls}
-              selectedId={selectedId}
-              shapeDrawTool={shapeDrawTool}
-              createShapeLabel={createShapeLabel}
-              onSelect={onSelect}
-              onClearSelection={onClearSelection}
-              onChangeText={onChangeTextAnnotation}
-              onChangeShape={onChangeShapeAnnotation}
-              onShapeDrawToolChange={onShapeDrawToolChange}
-              onPageViewportAtScaleOne={onPageViewportAtScaleOne}
-            />
-          )}
-        </Document>
-      </div>
+          <div
+            className="flex w-max min-w-full justify-center p-6 pb-24"
+            onPointerDownCapture={clearSelection}
+          >
+            {content}
+          </div>
+        </ScrollArea>
+      ) : (
+        <div
+          ref={scrollContainerRef}
+          className="flex min-h-0 w-full flex-1 justify-center overflow-auto overscroll-contain p-6 pb-24"
+          onPointerDownCapture={clearSelection}
+        >
+          {content}
+        </div>
+      )}
     </div>
   );
 };

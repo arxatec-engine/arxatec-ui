@@ -4,7 +4,16 @@ import { ScrollArea } from "@/components/scroll_area";
 import { StatusMessage } from "@/components/status_message";
 import { Textarea } from "@/components/text_area";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
-import { Layers, Pencil, Trash2 } from "lucide-react";
+import {
+  Circle,
+  Image,
+  Layers,
+  Pencil,
+  Slash,
+  Square,
+  Trash2,
+  Type,
+} from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { cn } from "@/utilities/class";
 import type {
@@ -18,9 +27,18 @@ import {
 } from "../../utilities";
 import { htmlToPlain, plainPreviewFromHtml } from "./utilities";
 
+const BLOCK_ICONS = {
+  text: Type,
+  line: Slash,
+  rect: Square,
+  ellipse: Circle,
+  image: Image,
+};
+
 interface Props {
   annotations: TemplateAnnotation[];
   selectedId: string | null;
+  showAnnotationIcons?: boolean;
   onFocusAnnotation: (id: string) => void;
   onUpdateAnnotation: (next: FileAnnotation) => void;
   onDelete: (id: string) => void;
@@ -30,6 +48,7 @@ interface Props {
 export const AnnotationsSidePanel = ({
   annotations: allAnnotations,
   selectedId,
+  showAnnotationIcons,
   onFocusAnnotation,
   onUpdateAnnotation,
   onDelete,
@@ -180,6 +199,9 @@ export const AnnotationsSidePanel = ({
                     const selected = selectedId === a.id;
                     const isText = isTextAnnotation(a);
                     const isEditing = isText && effectiveEditingId === a.id;
+                    const BlockIcon = showAnnotationIcons
+                      ? BLOCK_ICONS[isText ? "text" : a.type]
+                      : undefined;
                     const preview = isText
                       ? plainPreviewFromHtml(a.content_html)
                       : displayLabelForAnnotation(a, annotations);
@@ -228,13 +250,30 @@ export const AnnotationsSidePanel = ({
                               </div>
                             </div>
                           ) : (
-                            <div className="flex min-w-0 items-start gap-1 overflow-hidden px-2 py-1.5">
+                            <div
+                              className={cn(
+                                "flex min-w-0 gap-1 overflow-hidden px-2 py-1.5",
+                                showAnnotationIcons
+                                  ? "items-center"
+                                  : "items-start",
+                              )}
+                            >
                               <button
                                 type="button"
-                                className="flex min-w-0 flex-1 overflow-hidden text-left"
+                                className={cn(
+                                  "flex min-w-0 flex-1 overflow-hidden text-left",
+                                  showAnnotationIcons &&
+                                    "items-center gap-2 font-normal",
+                                )}
                                 onClick={() => onFocusAnnotation(a.id)}
                                 aria-label={`Seleccionar bloque: ${preview}`}
                               >
+                                {BlockIcon && (
+                                  <BlockIcon
+                                    aria-hidden
+                                    className="size-4 shrink-0 text-muted-foreground"
+                                  />
+                                )}
                                 <span
                                   className={cn(
                                     "ann-side-panel-preview text-sm leading-snug",

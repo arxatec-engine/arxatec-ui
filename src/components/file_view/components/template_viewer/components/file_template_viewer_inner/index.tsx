@@ -39,11 +39,11 @@ import {
   ANNOTATION_MIN_HEIGHT,
   ANNOTATION_MIN_WIDTH,
   DEFAULT_ANNOTATION,
-  normalizeFileAnnotation
-  } from "../../constants";
+  normalizeFileAnnotation,
+} from "../../constants";
 import {
   normalizeAnnotationsSchema,
-    normalizeTemplateAnnotation,
+  normalizeTemplateAnnotation,
   estimateAnnotationTextBoxNorm,
   type ShapeDrawTool,
   isShapeToolbarAnnotation,
@@ -72,7 +72,7 @@ const FileTemplateViewerInner = forwardRef<
   FileTemplateViewerHandle,
   ContentProps
 >(function FileTemplateViewerInner(
-  { fileId, mimeType, fileName, api, features, onLoadingChange },
+  { fileId, mimeType, fileName, api, features, onLoadingChange, describeError },
   ref,
 ) {
   const { prepareSchemaForPersist } = useActiveAnnotationEditor();
@@ -419,12 +419,14 @@ const FileTemplateViewerInner = forwardRef<
         scheduleSave();
       } catch (e) {
         console.error(e);
-        toast.error("No se pudo subir la imagen para anotación");
+        toast.error("No se pudo subir la imagen para anotación", {
+          description: describeError?.(e),
+        });
       } finally {
         setIsUploadingImage(false);
       }
     },
-    [activePage, api, fileId, scheduleSave],
+    [activePage, api, fileId, describeError, scheduleSave],
   );
 
   const openImagePicker = useCallback(() => {
@@ -539,7 +541,9 @@ const FileTemplateViewerInner = forwardRef<
       },
       onError: (e: Error) => {
         console.error(e);
-        toast.error("No se pudo descargar el PDF anotado");
+        toast.error("No se pudo descargar el PDF anotado", {
+          description: describeError?.(e),
+        });
       },
     });
 
@@ -737,6 +741,7 @@ const FileTemplateViewerInner = forwardRef<
                   onShapeDrawToolChange={setShapeDrawTool}
                   onDocumentPagesLoaded={setPdfPageCount}
                   scrollContainerRef={pdfScrollRef}
+                  scrollArea={features?.scrollArea}
                   onPageViewportAtScaleOne={handlePageViewportAtScaleOne}
                   onLoadingChange={setIsPdfRendering}
                 />
@@ -760,6 +765,7 @@ const FileTemplateViewerInner = forwardRef<
         <AnnotationsSidePanel
           annotations={schema.annotations}
           selectedId={selectedId}
+          showAnnotationIcons={features?.showAnnotationIcons}
           onFocusAnnotation={focusAnnotation}
           onUpdateAnnotation={upsertAnnotation}
           onDelete={removeAnnotation}

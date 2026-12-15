@@ -7,39 +7,22 @@ function ScrollArea({
   className,
   children,
   viewportRef,
+  horizontal = false,
   ...props
 }: React.ComponentProps<typeof ScrollAreaPrimitive.Root> & {
   viewportRef?: React.Ref<HTMLDivElement>;
+  horizontal?: boolean;
 }) {
   const sentinelRef = React.useRef<HTMLDivElement>(null);
 
-  // Sync viewportRef via DOM traversal instead of passing it directly to
-  // Radix's Viewport ref. Radix composes external refs with an internal
-  // callback ref that calls setState — in React 19 this triggers an infinite
-  // cleanup/re-apply cycle (setState(null) → re-render → setState(node) → …).
-  React.useLayoutEffect(() => {
-    if (!viewportRef || !sentinelRef.current) return;
-
-    const viewport = sentinelRef.current.closest<HTMLDivElement>(
-      '[data-slot="scroll-area-viewport"]'
-    );
-
-    if (typeof viewportRef === "function") {
-      viewportRef(viewport);
-      return () => {
-        viewportRef(null);
-      };
-    }
-
-    (
-      viewportRef as React.MutableRefObject<HTMLDivElement | null>
-    ).current = viewport;
-    return () => {
-      (
-        viewportRef as React.MutableRefObject<HTMLDivElement | null>
-      ).current = null;
-    };
-  }, [viewportRef]);
+  React.useImperativeHandle<HTMLDivElement | null, HTMLDivElement | null>(
+    viewportRef,
+    () =>
+      sentinelRef.current?.closest<HTMLDivElement>(
+        '[data-slot="scroll-area-viewport"]',
+      ) ?? null,
+    [],
+  );
 
   return (
     <ScrollAreaPrimitive.Root
@@ -55,6 +38,7 @@ function ScrollArea({
         {children}
       </ScrollAreaPrimitive.Viewport>
       <ScrollBar />
+      {horizontal && <ScrollBar orientation="horizontal" />}
       <ScrollAreaPrimitive.Corner />
     </ScrollAreaPrimitive.Root>
   );
@@ -75,7 +59,7 @@ function ScrollBar({
           "h-full w-2.5 border-l border-l-transparent",
         orientation === "horizontal" &&
           "h-2.5 flex-col border-t border-t-transparent",
-        className
+        className,
       )}
       {...props}
     >

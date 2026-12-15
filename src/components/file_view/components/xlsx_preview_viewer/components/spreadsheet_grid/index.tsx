@@ -7,10 +7,13 @@ import type { SpreadsheetGridProps } from "../../types";
 import { SpreadsheetGridHeader } from "../grid_header";
 import { SpreadsheetGridRow } from "../grid_row";
 import { SpreadsheetGridSelection } from "../grid_selection";
+import { SpreadsheetObjectLayer } from "../object_layer";
+import { SpreadsheetPresenceLayer } from "../presence_layer";
 import { SpreadsheetEditingCell } from "../editing_cell";
 
 export const SpreadsheetGrid = ({
   sheet,
+  navigationTarget,
   scale,
   selection,
   onSelectionChange,
@@ -39,6 +42,7 @@ export const SpreadsheetGrid = ({
     onHandlePointerDown,
   } = useSpreadsheetGrid({
     sheet,
+    navigationTarget,
     scale,
     selection,
     onSelectionChange,
@@ -90,7 +94,7 @@ export const SpreadsheetGrid = ({
           height: rows.total + HEADER_HEIGHT,
         }}
       >
-        <SpreadsheetGridHeader layout={layout} />
+        <SpreadsheetGridHeader layout={layout} selection={selection} />
         {layout.renderedRows.map((rowIndex) => (
           <SpreadsheetGridRow
             key={rows.indices[rowIndex]}
@@ -103,6 +107,8 @@ export const SpreadsheetGrid = ({
           onHandlePointerDown={onHandlePointerDown}
         />
         <SpreadsheetEditingCell grid={grid} />
+        <SpreadsheetObjectLayer sheet={sheet} layout={layout} scale={scale} />
+        <SpreadsheetPresenceLayer grid={grid} />
       </div>
       <ScrollBar orientation="horizontal" />
     </ScrollArea>

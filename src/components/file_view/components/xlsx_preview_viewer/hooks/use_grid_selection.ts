@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { FocusEvent, KeyboardEvent, PointerEvent } from "react";
+import { useSpreadsheetFormulaReference } from "../contexts/formula_reference";
 
 import type {
   FileXlsxPreviewViewerLabels,
@@ -40,6 +41,7 @@ function indexAtOffset(axis: SpreadsheetGridAxis, offset: number) {
 }
 
 export function useGridSelection(options: Options) {
+  const reference = useSpreadsheetFormulaReference();
   const gridRef = useRef<HTMLDivElement>(null);
   const latest = useRef(options);
   const drag = useRef<{
@@ -152,6 +154,7 @@ export function useGridSelection(options: Options) {
     frame.current = requestAnimationFrame(scrollDrag);
   };
   const stopDrag = () => {
+    reference?.end();
     drag.current = null;
     if (frame.current !== null) cancelAnimationFrame(frame.current);
     frame.current = null;
@@ -168,11 +171,12 @@ export function useGridSelection(options: Options) {
     if (!point) return;
     const anchor =
       event.shiftKey && options.selection ? options.selection.anchor : point;
-    gridRef.current?.focus({ preventScroll: true });
+    stopDrag();
+    const referencing = reference?.begin() ?? false;
+    if (!referencing) gridRef.current?.focus({ preventScroll: true });
     options.onSelectionChange({ anchor, focus: point });
     if (event.pointerType === "touch") return;
     event.preventDefault();
-    stopDrag();
     drag.current = {
       id: event.pointerId,
       anchor,

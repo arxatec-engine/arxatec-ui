@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ClipboardEvent, KeyboardEvent, MouseEvent } from "react";
 
+import type { SpreadsheetCellDraft } from "../../types/interaction";
 import { useSpreadsheetEditing } from "../../contexts/editing";
 import { SPREADSHEET_EDITOR_LIMITS } from "../../constants/editor";
 import type {
@@ -19,7 +20,12 @@ export const useGridEditing = (
 ) => {
   const controller = useSpreadsheetEditing();
   const [active, setActive] = useState<
-    SpreadsheetPosition & { input: string; original: string }
+    SpreadsheetPosition & {
+      input: string;
+      original: string;
+      draft?: SpreadsheetCellDraft;
+      controller: NonNullable<typeof controller>;
+    }
   >();
   const start = (row: number, column: number, input?: string) => {
     if (!controller) return;
@@ -37,7 +43,19 @@ export const useGridEditing = (
     const original = spreadsheetInput(
       sheet.cells[`${position.row}:${position.column}`],
     );
-    setActive({ ...position, input: input ?? original, original });
+    const draft = controller.beginCell?.(
+      sheet.name,
+      position.row,
+      position.column,
+    );
+    if (controller.beginCell && !draft) return;
+    setActive({
+      ...position,
+      draft: draft ?? undefined,
+      input: input ?? original,
+      original,
+      controller,
+    });
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (
@@ -46,7 +64,7 @@ export const useGridEditing = (
         event.target.closest("input,textarea,[contenteditable=true]"))
     )
       return false;
-    const point = selection?.focus;
+    const point = selection?.anchor;
     if (!point) return false;
     if (
       event.key === "F2" ||
@@ -114,29 +132,37 @@ export const useGridEditing = (
       });
     }
   };
-  const editing =
-    active && controller
-      ? {
-          row: active.row,
-          column: active.column,
-          initialValue: active.input,
-          originalValue: active.original,
-          controller,
-          close: (movement?: "next" | "down") => {
-            setActive(undefined);
-            const focus = {
-              row: Math.min(
-                SPREADSHEET_EDITOR_LIMITS.rows - 1,
-                active.row + (movement === "down" ? 1 : 0),
-              ),
-              column: Math.min(
-                SPREADSHEET_EDITOR_LIMITS.columns - 1,
-                active.column + (movement === "next" ? 1 : 0),
-              ),
-            };
-            select({ anchor: focus, focus });
-          },
-        }
-      : undefined;
+  const position = active?.draft?.position() ?? active;
+  const editing = active
+    ? {
+        row: position!.row,
+        column: position!.column,
+        draft: active.draft,
+        initialValue: active.input,
+        originalValue: active.original,
+        controller: controller ?? active.controller,
+        readOnly: !controller,
+        change: (input: string) =>
+          setActive((previous) =>
+            previous ? { ...previous, input } : previous,
+          ),
+        close: (movement?: "next" | "down") => {
+          setActive(undefined);
+          const focus = {
+            row: Math.min(
+              SPREADSHEET_EDITOR_LIMITS.rows - 1,
+              (active.draft?.position()?.row ?? active.row) +
+                (movement === "down" ? 1 : 0),
+            ),
+            column: Math.min(
+              SPREADSHEET_EDITOR_LIMITS.columns - 1,
+              (active.draft?.position()?.column ?? active.column) +
+                (movement === "next" ? 1 : 0),
+            ),
+          };
+          select({ anchor: focus, focus });
+        },
+      }
+    : undefined;
   return { editing, enabled: !!controller, onKeyDown, onDoubleClick, onPaste };
 };

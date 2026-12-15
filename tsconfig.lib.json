@@ -9,6 +9,8 @@
     "src/**/*.test.*",
     "src/__tests__/**/*",
     "src/**/*.stories.*",
+    "src/**/engine/test/**",
+    "src/**/engine/dist/**",
     "src/main.tsx",
     "src/pages/**/*"
   ]

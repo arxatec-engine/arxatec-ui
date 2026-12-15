@@ -17,6 +17,8 @@ export const useSpreadsheetWorkbook = ({
   url,
   fileName,
   mimeType,
+  sourceId,
+  revision,
   convertToXlsx,
   isPending = false,
   isError = false,
@@ -26,26 +28,53 @@ export const useSpreadsheetWorkbook = ({
   const displayName =
     fileName || file?.name || (url ? getFileNameFromUrl(url) : "Libro.xlsx");
   const source = file ?? url;
+  const identity = sourceId ?? source;
+  const accepted = useRef<{
+    identity: typeof identity;
+    name: string;
+    mime?: string;
+    buffer: ArrayBuffer;
+    workbook: SpreadsheetWorkbook;
+  } | null>(null);
   const callbacksRef = useRef({ convertToXlsx, onError });
   useEffect(() => {
     callbacksRef.current = { convertToXlsx, onError };
   }, [convertToXlsx, onError]);
   const request = useMemo(
-    () => ({ source }),
-    [source, displayName, mimeType, isPending, isError, attempt],
+    () => ({ source, identity, displayName, mimeType }),
+    [
+      source,
+      identity,
+      displayName,
+      mimeType,
+      revision,
+      isPending,
+      isError,
+      attempt,
+    ],
   );
   const [result, setResult] = useState<{
     request: typeof request;
     workbook?: SpreadsheetWorkbook;
     error?: Error;
   } | null>(null);
+  if (isError && result?.workbook)
+    setResult({ request, error: new Error("SPREADSHEET_SOURCE_UNAVAILABLE") });
   const settled = result?.request === request;
   const error = isError || (settled && result.error) || (!source && !isPending);
-  const loading = !error && (isPending || !settled);
-  const workbook = settled ? result.workbook : undefined;
+  const sameDocument =
+    result?.request.identity === identity &&
+    result?.request.displayName === displayName &&
+    result?.request.mimeType === mimeType;
+  const workbook = sameDocument ? result?.workbook : undefined;
+  const loading = !error && !workbook && (isPending || !settled);
 
   useEffect(() => {
-    if (!source || isPending || isError) return;
+    if (isError) {
+      accepted.current = null;
+      return;
+    }
+    if (!source || isPending) return;
     const controller = new AbortController();
     const { signal } = controller;
     const converter = callbacksRef.current.convertToXlsx;
@@ -87,8 +116,27 @@ export const useSpreadsheetWorkbook = ({
         );
       const buffer = await document.arrayBuffer();
       if (signal.aborted) return;
-      const parsed = await readWorkbook(buffer, format, signal);
+      const previous = accepted.current;
+      const nextBytes = new Uint8Array(buffer);
+      const same =
+        previous?.identity === identity &&
+        previous.name === displayName &&
+        previous.mime === mimeType &&
+        previous.buffer.byteLength === buffer.byteLength &&
+        new Uint8Array(previous.buffer).every(
+          (byte, index) => byte === nextBytes[index],
+        );
+      const parsed = same
+        ? previous.workbook
+        : await readWorkbook(buffer, format, signal);
       if (!signal.aborted) {
+        accepted.current = {
+          identity,
+          name: displayName,
+          mime: mimeType,
+          buffer,
+          workbook: parsed,
+        };
         setResult({ request, workbook: parsed });
       }
     };
@@ -104,7 +152,17 @@ export const useSpreadsheetWorkbook = ({
     return () => {
       controller.abort();
     };
-  }, [request, source, file, url, displayName, mimeType, isPending, isError]);
+  }, [
+    request,
+    source,
+    file,
+    url,
+    displayName,
+    mimeType,
+    identity,
+    isPending,
+    isError,
+  ]);
 
   return {
     displayName,
