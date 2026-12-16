@@ -11,4 +11,5 @@ export { PanelLeftOpenIcon } from "./panel_left_open";
 export { SearchIcon } from "./search";
 export { SlidersHorizontalIcon } from "./sliders_horizontal";
 export { SparklesIcon } from "./sparkles";
+export { SquarePenIcon } from "./square_pen";
 export { UsersIcon } from "./users";

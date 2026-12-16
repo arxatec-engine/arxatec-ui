@@ -14,6 +14,7 @@ import {
   SearchIcon,
   SlidersHorizontalIcon,
   SparklesIcon,
+  SquarePenIcon,
   UsersIcon,
   useAnimatedIcon,
 } from "./index";
@@ -65,6 +66,7 @@ export const Galeria: Story = {
       <BookTextIcon />
       <MessageSquareIcon />
       <HammerIcon />
+      <SquarePenIcon />
     </div>
   ),
 };

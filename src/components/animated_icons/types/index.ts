@@ -17,4 +17,5 @@ export type PanelLeftOpenIconHandle = AnimatedIconHandle;
 export type SearchIconHandle = AnimatedIconHandle;
 export type SlidersHorizontalIconHandle = AnimatedIconHandle;
 export type SparklesIconHandle = AnimatedIconHandle;
+export type SquarePenIconHandle = AnimatedIconHandle;
 export type UsersIconHandle = AnimatedIconHandle;
