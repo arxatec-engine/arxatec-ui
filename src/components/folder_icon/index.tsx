@@ -1,8 +1,11 @@
 import type { SVGProps } from "react";
 import { cn } from "../../utilities/class";
 import {
+  FOLDER_BACK,
+  FOLDER_BACK_SHADE,
   FOLDER_BODY,
   FOLDER_FRONT,
+  FOLDER_FRONT_LIGHT,
   FOLDER_VARIANT,
   MARK_COLOR,
   MARKS,
@@ -26,12 +29,18 @@ export const FolderIcon = ({
     {...props}
   >
     <path d={FOLDER_BODY} fill="currentColor" />
-    <path d={FOLDER_FRONT} fill="#fff" opacity="0.18" />
+    <path d={FOLDER_BACK} {...FOLDER_BACK_SHADE} />
+    <path d={FOLDER_FRONT} {...FOLDER_FRONT_LIGHT} />
     <g fill={MARK_COLOR} opacity="0.95">
       {MARKS[variant]}
     </g>
   </svg>
 );
 
-export { FOLDER_BODY, FOLDER_FRONT, FOLDER_VARIANT } from "./constants";
+export {
+  FOLDER_BACK,
+  FOLDER_BODY,
+  FOLDER_FRONT,
+  FOLDER_VARIANT,
+} from "./constants";
 export type { FolderVariant } from "./constants";
