@@ -128,56 +128,40 @@ const FileAudioPlayerContent = ({
 
   return (
     <div className="flex flex-col h-full w-full bg-background">
-      <div className="flex items-center justify-between px-4 py-3 bg-card border-b border-border shadow-sm">
-        <div className="flex flex-col min-w-0" />
-
-        <Tooltip>
-          <TooltipTrigger>
-            <Button
-              onClick={handleDownloadFile}
-              variant="ghost"
-              size="icon"
-              aria-label="Descargar audio"
-            >
-              <Download className="size-5" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Descargar audio</TooltipContent>
-        </Tooltip>
-      </div>
-
-      <div className="flex flex-1 items-center justify-center p-4 flex-col gap-4">
-        <div className="w-full h-full p-4 rounded-md flex items-center justify-center bg-card">
+      <div className="flex flex-1 flex-col gap-4 p-4">
+        <div className="flex w-full flex-1 items-center justify-center rounded-md bg-card p-4">
           <Headphones className="size-10 text-muted-foreground" />
         </div>
-        <div className="w-full bg-card border border-border rounded-md p-4 flex flex-col gap-4">
-          <div className="flex items-center gap-3">
-            <Button
-              size="icon"
-              variant="outline"
-              className="rounded-md size-11"
-              onClick={handlePlayPause}
-              aria-label={isPlaying ? "Pausar" : "Reproducir"}
-            >
-              {isPlaying ? (
-                <Pause fill="currentColor" className="size-5" />
-              ) : (
-                <Play fill="currentColor" className="size-5 translate-x-px" />
-              )}
-            </Button>
+        <div className="flex w-full shrink-0 flex-col gap-4 rounded-md border border-border bg-card p-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex w-32 min-w-0 grow items-center gap-3">
+              <Button
+                size="icon"
+                variant="outline"
+                className="rounded-md size-11"
+                onClick={handlePlayPause}
+                aria-label={isPlaying ? "Pausar" : "Reproducir"}
+              >
+                {isPlaying ? (
+                  <Pause fill="currentColor" className="size-5" />
+                ) : (
+                  <Play fill="currentColor" className="size-5 translate-x-px" />
+                )}
+              </Button>
 
-            <div className="flex flex-col flex-1 min-w-0">
-              <span className="text-sm font-medium truncate">
-                {fileName || "Pista de audio"}
-              </span>
-              <span className="text-xs text-muted-foreground truncate">
-                {formatTime(currentTime)} / {formatTime(duration)}
-              </span>
+              <div className="flex min-w-0 flex-1 flex-col">
+                <span className="text-sm font-medium truncate">
+                  {fileName || "Pista de audio"}
+                </span>
+                <span className="text-xs text-muted-foreground truncate">
+                  {formatTime(currentTime)} / {formatTime(duration)}
+                </span>
+              </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="ml-auto flex min-w-0 max-w-full items-center gap-2">
               <Tooltip>
-                <TooltipTrigger>
+                <TooltipTrigger asChild>
                   <Button
                     size="icon"
                     variant="ghost"
@@ -191,7 +175,7 @@ const FileAudioPlayerContent = ({
                 <TooltipContent>Reiniciar</TooltipContent>
               </Tooltip>
 
-              <div className="flex items-center gap-2 w-32">
+              <div className="flex w-32 min-w-0 items-center gap-2">
                 <Button
                   size="icon"
                   variant="ghost"
@@ -213,6 +197,22 @@ const FileAudioPlayerContent = ({
                   aria-label="Volumen"
                 />
               </div>
+
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    className="rounded-md"
+                    onClick={handleDownloadFile}
+                    aria-label="Descargar audio"
+                  >
+                    <Download className="size-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Descargar audio</TooltipContent>
+              </Tooltip>
             </div>
           </div>
 
