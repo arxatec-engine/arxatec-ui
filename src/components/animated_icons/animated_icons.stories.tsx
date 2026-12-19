@@ -1,23 +1,76 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { MapPin } from "lucide-react";
 
-import {
-  BookTextIcon,
-  CalendarDaysIcon,
-  ChartPieIcon,
-  CircleHelpIcon,
-  FoldersIcon,
-  HammerIcon,
-  LayersIcon,
-  MessageSquareIcon,
-  PanelLeftCloseIcon,
-  PanelLeftOpenIcon,
-  SearchIcon,
-  SlidersHorizontalIcon,
-  SparklesIcon,
-  SquarePenIcon,
-  UsersIcon,
-  useAnimatedIcon,
-} from "./index";
+import { cn } from "@/utilities/index";
+
+import * as icons from "./index";
+
+const galleryIcons = [
+  icons.AnimatedFolderIcon,
+  icons.AppWindowIcon,
+  icons.ArrowLeftIcon,
+  icons.ArrowRightIcon,
+  icons.BellIcon,
+  icons.BookOpenIcon,
+  icons.BookTextIcon,
+  icons.BriefcaseBusinessIcon,
+  icons.CalendarDaysIcon,
+  icons.ChartPieIcon,
+  icons.ChevronDownIcon,
+  icons.ChevronLeftIcon,
+  icons.ChevronRightIcon,
+  icons.CircleHelpIcon,
+  icons.Columns2Icon,
+  icons.CopyIcon,
+  icons.FileTextIcon,
+  icons.FlagIcon,
+  icons.FolderClosedIcon,
+  icons.FolderPlusIcon,
+  icons.FoldersIcon,
+  icons.GripVerticalIcon,
+  icons.HammerIcon,
+  icons.LayersIcon,
+  icons.LinkIcon,
+  icons.ListChecksIcon,
+  icons.Maximize2Icon,
+  icons.MenuIcon,
+  icons.MessageCircleIcon,
+  icons.MessageSquareIcon,
+  icons.MessagesSquareIcon,
+  icons.Minimize2Icon,
+  icons.PanelBottomIcon,
+  icons.PanelLeftCloseIcon,
+  icons.PanelLeftOpenIcon,
+  icons.PanelRightIcon,
+  icons.PanelsTopLeftIcon,
+  icons.PencilIcon,
+  icons.PinIcon,
+  icons.PinOffIcon,
+  icons.PlusIcon,
+  icons.PuzzleIcon,
+  icons.ScaleIcon,
+  icons.SearchIcon,
+  icons.SettingsIcon,
+  icons.SlidersHorizontalIcon,
+  icons.SparklesIcon,
+  icons.SquarePenIcon,
+  icons.StarIcon,
+  icons.TimerIcon,
+  icons.UngroupIcon,
+  icons.UsersIcon,
+  icons.XIcon,
+];
+
+const destinations = [
+  { label: "Expedientes", icon: icons.LayersIcon },
+  { label: "Nueva consulta", icon: icons.SquarePenIcon },
+  { label: "Mis consultas", icon: icons.MessagesSquareIcon },
+  { label: "Proyectos", icon: icons.FolderClosedIcon },
+  { label: "Habilidades", icon: icons.PuzzleIcon },
+  { label: "Calendario", icon: icons.CalendarDaysIcon },
+  { label: "Control de tiempo", icon: icons.TimerIcon },
+  { label: "Configuración", icon: icons.SettingsIcon },
+];
 
 type AnimatedIconsStoryArgs = {
   gap?: string;
@@ -51,46 +104,75 @@ export const Galeria: Story = {
       "flex max-w-lg flex-wrap items-center justify-center text-foreground",
   },
   render: ({ gap, classNameFila }) => (
-    <div className={`${classNameFila} ${gap}`}>
-      <UsersIcon />
-      <SearchIcon />
-      <LayersIcon />
-      <FoldersIcon />
-      <SlidersHorizontalIcon />
-      <ChartPieIcon />
-      <CalendarDaysIcon />
-      <CircleHelpIcon />
-      <PanelLeftCloseIcon />
-      <PanelLeftOpenIcon />
-      <SparklesIcon />
-      <BookTextIcon />
-      <MessageSquareIcon />
-      <HammerIcon />
-      <SquarePenIcon />
+    <div className={cn(classNameFila, gap)}>
+      {galleryIcons.map((Icon) => (
+        <Icon
+          key={Icon.displayName}
+          role="img"
+          aria-label={Icon.displayName}
+          title={Icon.displayName}
+        />
+      ))}
     </div>
   ),
 };
 
-function ControlledDemo() {
-  const { iconRef, onMouseEnter, onMouseLeave } = useAnimatedIcon();
+interface IconButtonProps {
+  label: string;
+  icon: typeof icons.TimerIcon;
+  compact?: boolean;
+}
+
+function IconButton({ label, icon: Icon, compact }: IconButtonProps) {
+  const { iconRef, ...animationHandlers } = icons.useAnimatedIcon();
 
   return (
     <button
       type="button"
-      className="inline-flex items-center gap-2 rounded-md border border-input px-3 py-2 text-sm text-foreground"
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
+      aria-label={label}
+      className={cn(
+        "inline-flex h-8 items-center gap-2 rounded-lg text-sm text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring",
+        compact ? "size-8 justify-center" : "px-2.5",
+      )}
+      {...animationHandlers}
     >
-      <SearchIcon ref={iconRef} size={20} />
-      Buscar
+      <Icon ref={iconRef} size={16} aria-hidden="true" />
+      {compact ? null : label}
     </button>
   );
 }
 
-/**
- * Con `ref` el icono deja de animarse por su cuenta: quien dispara la animación
- * es el contenedor, que es el caso real de un icono dentro de un botón.
- */
 export const Controlado: Story = {
-  render: () => <ControlledDemo />,
+  render: () => <IconButton label="Buscar" icon={icons.SearchIcon} />,
+};
+
+export const Navegacion: Story = {
+  render: () => (
+    <div className="flex items-start gap-4">
+      <nav
+        aria-label="Navegación lateral"
+        className="flex flex-col gap-1 rounded-lg border p-1.5"
+      >
+        {destinations.map((item) => (
+          <IconButton key={item.label} {...item} compact />
+        ))}
+      </nav>
+      <nav
+        aria-label="Pestañas superiores"
+        className="flex max-w-xl flex-wrap gap-1 rounded-lg border p-1.5"
+      >
+        {destinations.map((item) => (
+          <IconButton key={item.label} {...item} />
+        ))}
+      </nav>
+    </div>
+  ),
+};
+
+export const IconoPersonalizado: Story = {
+  render: () => (
+    <icons.AnimatedIcon role="img" aria-label="Ubicación">
+      <MapPin />
+    </icons.AnimatedIcon>
+  ),
 };

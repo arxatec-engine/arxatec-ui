@@ -1,5 +1,8 @@
-import type { ForwardedRef, HTMLAttributes } from "react";
-import { useImperativeHandle, useRef } from "react";
+import {
+  useImperativeHandle,
+  type ForwardedRef,
+  type HTMLAttributes,
+} from "react";
 
 import type { AnimatedIconHandle } from "../use_animated_icon";
 
@@ -16,14 +19,12 @@ type HoverHandlers = Pick<
   "onMouseEnter" | "onMouseLeave"
 >;
 
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
 /**
- * Publica el handle imperativo del icono y devuelve los handlers del contenedor.
- *
- * El icono se anima solo al hover mientras nadie le pase un `ref`. En cuanto un
- * consumidor lo hace, la animación pasa a ser suya —típicamente para dispararla
- * desde el hover del botón que lo envuelve— y el icono se limita a reenviarle
- * los eventos de ratón. React solo ejecuta el factory de `useImperativeHandle`
- * cuando hay `ref`, y eso es justo lo que marca el cambio de dueño.
+ * Un ref permite que el elemento interactivo contenedor controle la animación.
  */
 export const useAnimatedIconHandle = ({
   ref,
@@ -32,22 +33,23 @@ export const useAnimatedIconHandle = ({
   onMouseEnter,
   onMouseLeave,
 }: Params): HoverHandlers => {
-  const isControlledRef = useRef(false);
+  const startAnimation = () => {
+    if (!prefersReducedMotion()) start();
+  };
+  const stopAnimation = () => {
+    if (!prefersReducedMotion()) stop();
+  };
 
-  useImperativeHandle(ref, () => {
-    isControlledRef.current = true;
-
-    return { startAnimation: start, stopAnimation: stop };
-  });
+  useImperativeHandle(ref, () => ({ startAnimation, stopAnimation }));
 
   return {
     onMouseEnter: (event) => {
-      if (isControlledRef.current) onMouseEnter?.(event);
-      else start();
+      if (ref) onMouseEnter?.(event);
+      else startAnimation();
     },
     onMouseLeave: (event) => {
-      if (isControlledRef.current) onMouseLeave?.(event);
-      else stop();
+      if (ref) onMouseLeave?.(event);
+      else stopAnimation();
     },
   };
 };

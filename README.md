@@ -268,6 +268,34 @@ The icons accept standard SVG props and namespace their internal definitions per
 instance. The existing `GoogleDriveIcon` and `OneDriveIcon` keep their outline
 appearance.
 
+### Animated navigation icons (1.3.0)
+
+Import animated glyphs such as `TimerIcon`, `FolderClosedIcon`, `PuzzleIcon`,
+`MessagesSquareIcon` and `SettingsIcon` from `arxatec-ui`. An icon animates on
+hover by itself. Give it a ref from `useAnimatedIcon` to trigger motion from the
+full button or link, including keyboard focus.
+
+```tsx
+import { TimerIcon, useAnimatedIcon } from "arxatec-ui";
+
+function TimeTrackingButton() {
+  const { iconRef, ...animationHandlers } = useAnimatedIcon();
+
+  return (
+    <button type="button" {...animationHandlers}>
+      <TimerIcon ref={iconRef} size={16} aria-hidden="true" />
+      Time tracking
+    </button>
+  );
+}
+```
+
+Use `AnimatedIcon` with an existing glyph as its child to animate a
+user-selected icon. Both APIs honor `prefers-reduced-motion`. The gallery is
+available in Storybook under **Components › AnimatedIcons**. Attribution is
+included with the package. [Lucide Animated license](./licenses/lucide-animated.txt)
+and [Lucide license](./licenses/lucide.txt).
+
 ### Animated text, connectivity and icon/emoji selection (0.1.72)
 
 Use named imports from `arxatec-ui` for these components. Individual entries are

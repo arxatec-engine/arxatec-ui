@@ -1,6 +1,6 @@
 {
   "name": "arxatec-ui",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "React component library for building Arxatec product UIs\u2014built on established ecosystem libraries for a consistent, efficient workflow. More at https://arxatec.net.",
   "license": "MIT",
   "type": "module",
@@ -153,6 +153,7 @@
   "module": "./dist/index.js",
   "files": [
     "dist",
+    "licenses",
     "LICENSE",
     "README.md"
   ],
