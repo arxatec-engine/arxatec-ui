@@ -78,8 +78,9 @@ removing the setup exception silently restores the default worker in consumers.
 
 Every publishable change bumps `package.json#version` in the same commit. Keep the
 existing exports and default behavior compatible. On 2026-12-19, `npm view arxatec-ui version`
-reported **1.2.0**. Source candidate **1.3.0** adds animated icons for navigation,
-tab groups and tab controls. The **1.2.0** release includes
+reported **1.3.0**. Source candidate **1.4.0** adds Lucide Animated icons for file
+tools and assistant navigation. Published **1.3.0** adds animated icons for
+navigation, tab groups and tab controls. The **1.2.0** release includes
 unified local and remote Word and Excel previews, with consumer-owned DOC/ODT
 and XLS conversion. XLSX is parsed in a deferred, self-contained worker; XLS
 without a converter retains a basic view in the same grid. Excel includes empty

@@ -296,6 +296,12 @@ available in Storybook under **Components › AnimatedIcons**. Attribution is
 included with the package. [Lucide Animated license](./licenses/lucide-animated.txt)
 and [Lucide license](./licenses/lucide.txt).
 
+Version 1.4.0 adds Lucide Animated components for file operations, document
+scanning, audio, and workspace navigation. Examples include `GitMergeIcon`,
+`GitForkIcon`, `FilePenLineIcon`, `ScanTextIcon`, `AudioLinesIcon`,
+`MessageSquareMoreIcon`, `FolderOpenIcon`, and `BlocksIcon`. `BookTextIcon` uses
+the Lucide Animated motion. Pass `size` to use the same icon in a card or a tab.
+
 ### Animated text, connectivity and icon/emoji selection (0.1.72)
 
 Use named imports from `arxatec-ui` for these components. Individual entries are
