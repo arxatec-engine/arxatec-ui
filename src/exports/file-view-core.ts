@@ -28,6 +28,7 @@ export type { WordDocumentFormat } from "../components/file_view/utilities/word_
 export type { FileWordDocumentConverter } from "../components/file_view/components/docx_preview_viewer/types";
 export type { FileSpreadsheetConverter } from "../components/file_view/components/xlsx_preview_viewer/types";
 export { resolveSpreadsheetFormat } from "../components/file_view/utilities/spreadsheet_format";
+export * from "../components/file_view/components/spreadsheet_labels_provider";
 export { resolvePresentationFormat } from "../components/file_view/utilities/presentation_format";
 export type { PresentationFormat } from "../components/file_view/utilities/presentation_format";
 export type { FilePptxPreviewViewerProps } from "../components/file_view/components/pptx_preview_viewer/types";

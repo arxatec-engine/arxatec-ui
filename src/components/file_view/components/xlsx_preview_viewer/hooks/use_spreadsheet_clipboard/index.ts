@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
+  describeCopyFailure,
   selectionClipboard,
   selectionRange,
   writeSelectionClipboard,
@@ -60,10 +61,7 @@ export const useSpreadsheetClipboard = (
       if (currentCopy === copyRequest.current) reportCopy(labels.copied, true);
     } catch (cause) {
       if (currentCopy === copyRequest.current)
-        reportCopy(
-          cause instanceof Error ? cause.message : labels.copyError,
-          false,
-        );
+        reportCopy(describeCopyFailure(cause, labels), false);
     }
   };
   return {

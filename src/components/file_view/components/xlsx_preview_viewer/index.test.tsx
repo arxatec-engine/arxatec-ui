@@ -22,6 +22,7 @@ import { FileSimplePreviewRender } from "../file_simple_preview_render";
 import { FileUrlPreviewRender } from "../file_url_preview_render";
 import { FileOfficeViewer } from "../office_viewer";
 import { FilePublicPreviewRender } from "../file_public_preview_render";
+import { SpreadsheetLabelsProvider } from "../spreadsheet_labels_provider";
 import { readWorkbook } from "./utilities/read_workbook";
 import type { SpreadsheetSheet, SpreadsheetWorkbook } from "./types";
 import type { SpreadsheetGridProps } from "./components/spreadsheet_grid";
@@ -417,4 +418,92 @@ it("forwards consumer copy and styling through the workbook workspace", async ()
   expect(
     container.querySelector('[data-slot="file-xlsx-preview-viewer"]'),
   ).toHaveClass("consumer-preview");
+});
+
+describe("texts shared by every viewer of an app", () => {
+  const labels = {
+    toolbar: "Workbook controls",
+    errorTitle: "Could not open the workbook",
+    errorDescription: "Try again in a moment.",
+  };
+
+  it.each([
+    ["the viewer", () => <FileXlsxPreviewViewer file={sourceFile()} />],
+    [
+      "a local file",
+      () => (
+        <FileSimplePreviewRender file={sourceFile()} url="blob:local-file" />
+      ),
+    ],
+    [
+      "a link",
+      () => <FileUrlPreviewRender url={sourceUrl} fileName="Libro.xlsx" />,
+    ],
+    [
+      "an Office file",
+      () => <FileOfficeViewer url={sourceUrl} fileName="Libro.xlsx" />,
+    ],
+    [
+      "a public file",
+      () => (
+        <FilePublicPreviewRender
+          fileName="Libro.xlsx"
+          objectUrl="blob:authorized"
+          signedUrl={sourceUrl}
+        />
+      ),
+    ],
+  ])("name the controls of %s", async (_, viewer) => {
+    render(
+      <SpreadsheetLabelsProvider labels={labels}>
+        {viewer()}
+      </SpreadsheetLabelsProvider>,
+    );
+
+    expect(
+      await screen.findByRole("toolbar", { name: "Workbook controls" }),
+    ).toBeInTheDocument();
+  });
+
+  it("give the reason of the app when the workbook cannot be opened", async () => {
+    vi.mocked(readWorkbook).mockRejectedValue(new Error("El libro no abre."));
+
+    render(
+      <SpreadsheetLabelsProvider labels={labels}>
+        <FileXlsxPreviewViewer file={sourceFile()} />
+      </SpreadsheetLabelsProvider>,
+    );
+
+    expect(
+      await screen.findByText("Could not open the workbook"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Try again in a moment.")).toBeInTheDocument();
+    expect(screen.queryByText("El libro no abre.")).toBeNull();
+  });
+
+  it("give way to the labels of one viewer", async () => {
+    render(
+      <SpreadsheetLabelsProvider labels={labels}>
+        <FileXlsxPreviewViewer
+          file={sourceFile()}
+          labels={{ toolbar: "Invoice controls" }}
+        />
+      </SpreadsheetLabelsProvider>,
+    );
+
+    expect(
+      await screen.findByRole("toolbar", { name: "Invoice controls" }),
+    ).toBeInTheDocument();
+  });
+
+  it("keep the reason of the library without a provider", async () => {
+    vi.mocked(readWorkbook).mockRejectedValue(new Error("El libro no abre."));
+
+    render(<FileXlsxPreviewViewer file={sourceFile()} />);
+
+    expect(
+      await screen.findByText("No se pudo abrir el libro"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("El libro no abre.")).toBeInTheDocument();
+  });
 });

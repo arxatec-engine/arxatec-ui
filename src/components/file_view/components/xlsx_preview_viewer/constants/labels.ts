@@ -17,6 +17,10 @@ export const SPREADSHEET_LABELS: FileXlsxPreviewViewerLabels = {
   copyShortcut: "Copiar selección (Ctrl/Cmd+C)",
   copied: "Copiado",
   copyError: "No se pudo copiar la selección.",
+  copyLimit:
+    "Selecciona un rango más pequeño para copiar (máximo 500 000 celdas).",
+  copyBlocked:
+    "No se pudo copiar. Usa Ctrl/Cmd+C con la cuadrícula seleccionada.",
   missingResult: "Resultado no guardado en el archivo",
   selectionHelp:
     "Selecciona con el ratón o las flechas. Usa Shift para ampliar y Ctrl/Cmd+C para copiar.",

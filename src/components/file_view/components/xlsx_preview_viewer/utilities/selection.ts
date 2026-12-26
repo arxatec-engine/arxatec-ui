@@ -1,4 +1,5 @@
 import type {
+  FileXlsxPreviewViewerLabels,
   SpreadsheetAxis,
   SpreadsheetMerge,
   SpreadsheetSelection,
@@ -6,6 +7,27 @@ import type {
 } from "../types";
 import { columnLabel } from "./column_label";
 import { SPREADSHEET_LIMITS } from "./constants";
+
+type CopyFailureLabel = "copyLimit" | "copyBlocked";
+
+export class SpreadsheetCopyError extends Error {
+  readonly label: CopyFailureLabel;
+
+  constructor(label: CopyFailureLabel) {
+    super(
+      `SPREADSHEET_${label === "copyLimit" ? "COPY_LIMIT" : "COPY_BLOCKED"}`,
+    );
+    this.label = label;
+  }
+}
+
+export const describeCopyFailure = (
+  failure: unknown,
+  labels: FileXlsxPreviewViewerLabels,
+): string =>
+  (failure instanceof SpreadsheetCopyError
+    ? labels[failure.label]
+    : undefined) ?? labels.copyError;
 
 export function lowerBound(values: number[], target: number) {
   let start = 0;
@@ -112,9 +134,7 @@ export function selectionClipboard(
     sheet.columns,
   );
   if (rowCount * columnCount > SPREADSHEET_LIMITS.clipboardCells)
-    throw new Error(
-      "Selecciona un rango más pequeño para copiar (máximo 500 000 celdas).",
-    );
+    throw new SpreadsheetCopyError("copyLimit");
   const rows = visibleIndices(range.startRow, range.endRow, sheet.rows);
   const columns = visibleIndices(
     range.startColumn,
@@ -197,16 +217,14 @@ export async function writeSelectionClipboard(data: {
       return;
     } catch {
       if (!navigator.clipboard.writeText)
-        throw new Error("Usa Ctrl/Cmd+C para copiar la selección.");
+        throw new SpreadsheetCopyError("copyBlocked");
     }
   }
   if (!navigator.clipboard?.writeText)
-    throw new Error("Usa Ctrl/Cmd+C para copiar la selección.");
+    throw new SpreadsheetCopyError("copyBlocked");
   try {
     await navigator.clipboard.writeText(data.text);
   } catch {
-    throw new Error(
-      "No se pudo copiar. Usa Ctrl/Cmd+C con la cuadrícula seleccionada.",
-    );
+    throw new SpreadsheetCopyError("copyBlocked");
   }
 }

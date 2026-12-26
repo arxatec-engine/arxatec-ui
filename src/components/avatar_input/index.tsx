@@ -89,6 +89,7 @@ export const AvatarInput = forwardRef<HTMLDivElement, Props>(
             onClose={avatar.cancelCrop}
             imageSrc={avatar.imageToCrop}
             onCropComplete={avatar.applyCrop}
+            labels={text.crop}
           />
         )}
       </div>

@@ -1,4 +1,7 @@
+import { useContext } from "react";
+
 import { SpreadsheetAppearanceContext } from "../../contexts/appearance";
+import { SpreadsheetLabelsContext } from "../../contexts/labels";
 import { Button } from "@/components/button";
 import { cn } from "@/utilities/class";
 
@@ -16,7 +19,11 @@ export const FileXlsxPreviewViewerContent = (
 ) => {
   const { displayName, source, error, loading, workbook, retry } =
     useSpreadsheetWorkbook(props);
-  const labels = { ...SPREADSHEET_LABELS, ...props.labels };
+  const consumerLabels = {
+    ...useContext(SpreadsheetLabelsContext),
+    ...props.labels,
+  };
+  const labels = { ...SPREADSHEET_LABELS, ...consumerLabels };
   const download = useFilePreviewDownload({ ...props, fileName: displayName });
   useFileViewLoadingChange(loading, props.onLoadingChange);
   return (
@@ -42,7 +49,7 @@ export const FileXlsxPreviewViewerContent = (
           <FileViewErrorState
             title={labels.errorTitle}
             description={
-              props.labels?.errorDescription ??
+              consumerLabels.errorDescription ??
               (error instanceof Error ? error.message : labels.errorDescription)
             }
             actions={

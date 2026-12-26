@@ -1,3 +1,5 @@
+import type { ImageCropLabels } from "../../image_crop_dialog";
+
 export interface AvatarInputLabels {
   optional: string;
   add: string;
@@ -6,4 +8,5 @@ export interface AvatarInputLabels {
   previewAlt: string;
   invalidType: string;
   tooLarge: string;
+  crop?: Partial<ImageCropLabels>;
 }

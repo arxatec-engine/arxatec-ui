@@ -145,6 +145,8 @@ export interface FileXlsxPreviewViewerLabels {
   copyShortcut: string;
   copied: string;
   copyError: string;
+  copyLimit?: string;
+  copyBlocked?: string;
   missingResult: string;
   selectionHelp: string;
 }

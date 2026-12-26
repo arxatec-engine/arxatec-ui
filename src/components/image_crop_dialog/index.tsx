@@ -11,12 +11,15 @@ import {
 import { CheckIcon, Loader2, XIcon } from "lucide-react";
 import "react-image-crop/dist/ReactCrop.css";
 import { canvasToFile, centerAspectCrop, getCroppedImg } from "@/utilities";
+import { DEFAULT_LABELS } from "./constants";
+import type { ImageCropLabels } from "./types";
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
   imageSrc: string;
   onCropComplete: (croppedImageFile: File) => void;
+  labels?: Partial<ImageCropLabels>;
 }
 
 export const ImageCropDialog = ({
@@ -24,7 +27,9 @@ export const ImageCropDialog = ({
   onClose,
   imageSrc,
   onCropComplete,
+  labels,
 }: Props) => {
+  const text = { ...DEFAULT_LABELS, ...labels };
   const [crop, setCrop] = useState<Crop>();
   const [completedCrop, setCompletedCrop] = useState<PixelCrop>();
   const [isProcessing, setIsProcessing] = useState(false);
@@ -64,17 +69,14 @@ export const ImageCropDialog = ({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Recortar imagen de perfil</DialogTitle>
-          <DialogDescription>
-            Ajusta el área de recorte para tu foto de perfil. La imagen será
-            cuadrada.
-          </DialogDescription>
+          <DialogTitle>{text.title}</DialogTitle>
+          <DialogDescription>{text.description}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 relative rounded-md overflow-hidden">
           <img
             src={imageSrc}
-            alt="Imagen a recortar"
+            alt={text.imageAlt}
             className="absolute top-0 left-0 w-full h-full object-cover"
           />
           <div className="absolute top-0 left-0 w-full h-full bg-black/50"></div>
@@ -90,7 +92,7 @@ export const ImageCropDialog = ({
             >
               <img
                 ref={imgRef}
-                alt="Imagen a recortar"
+                alt={text.imageAlt}
                 src={imageSrc}
                 style={{ maxHeight: "400px", maxWidth: "100%" }}
                 onLoad={onImageLoad}
@@ -106,7 +108,7 @@ export const ImageCropDialog = ({
             size="sm"
           >
             <XIcon className="size-4 " />
-            Cancelar
+            {text.cancel}
           </Button>
           <Button
             onClick={handleCropComplete}
@@ -118,10 +120,12 @@ export const ImageCropDialog = ({
             ) : (
               <CheckIcon className="size-4 " />
             )}
-            {isProcessing ? "Procesando..." : "Confirmar"}
+            {isProcessing ? text.processing : text.confirm}
           </Button>
         </div>
       </DialogContent>
     </Dialog>
   );
 };
+
+export type { ImageCropLabels } from "./types";

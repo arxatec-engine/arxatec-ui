@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { SpreadsheetSelection, SpreadsheetSheet } from "../types";
+import { SPREADSHEET_LABELS } from "../constants/labels";
 import {
+  describeCopyFailure,
   selectionClipboard,
   selectionLabel,
   selectionRange,
+  SpreadsheetCopyError,
   writeSelectionClipboard,
 } from "./selection";
 
@@ -117,7 +120,7 @@ describe("spreadsheet selection clipboard", () => {
     );
     expect(() =>
       selectionClipboard(sheet(), select(0, 0, 1_048_575, 16_383)),
-    ).toThrow("rango más pequeño");
+    ).toThrow("SPREADSHEET_COPY_LIMIT");
     expect(selectionLabel(selectionRange(select(2, 26), []))).toBe("AA3");
   });
   it("enforces the copy budget when sized axes omit the hidden flag", () => {
@@ -125,7 +128,7 @@ describe("spreadsheet selection clipboard", () => {
     data.rows[0] = { size: 40 };
     data.columns[0] = { size: 180 };
     expect(() => selectionClipboard(data, select(0, 0, 500, 999))).toThrow(
-      "rango más pequeño",
+      "SPREADSHEET_COPY_LIMIT",
     );
   });
 });
@@ -166,6 +169,25 @@ describe("clipboard formats and fallback", () => {
     });
     await expect(
       writeSelectionClipboard({ text: "A", html: "<table></table>" }),
-    ).rejects.toThrow("Ctrl/Cmd+C");
+    ).rejects.toThrow("SPREADSHEET_COPY_BLOCKED");
+  });
+
+  it("explains a failed copy with the texts of the app", () => {
+    const labels = {
+      ...SPREADSHEET_LABELS,
+      copyError: "The selection could not be copied.",
+      copyLimit: "Select a smaller range.",
+      copyBlocked: undefined,
+    };
+
+    expect(
+      describeCopyFailure(new SpreadsheetCopyError("copyLimit"), labels),
+    ).toBe("Select a smaller range.");
+    expect(
+      describeCopyFailure(new SpreadsheetCopyError("copyBlocked"), labels),
+    ).toBe("The selection could not be copied.");
+    expect(describeCopyFailure(new Error("NotAllowedError"), labels)).toBe(
+      "The selection could not be copied.",
+    );
   });
 });

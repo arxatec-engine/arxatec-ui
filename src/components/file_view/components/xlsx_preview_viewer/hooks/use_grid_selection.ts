@@ -10,6 +10,7 @@ import type {
   SpreadsheetSheet,
 } from "../types";
 import {
+  describeCopyFailure,
   lowerBound,
   selectionClipboard,
   selectionRange,
@@ -79,7 +80,7 @@ export function useGridSelection(options: Options) {
         current.onCopyResult(current.labels.copied, true);
       } catch (error) {
         current.onCopyResult(
-          error instanceof Error ? error.message : current.labels.copyError,
+          describeCopyFailure(error, current.labels),
           false,
         );
       }

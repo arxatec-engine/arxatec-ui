@@ -144,6 +144,9 @@ import { CloseLabelProvider } from "arxatec-ui";
 </CloseLabelProvider>;
 ```
 
+`ImageCropDialog` accepts `labels` for its title, description and buttons, and
+`AvatarInput` passes `labels.crop` to it. Both keep their Spanish texts without them.
+
 `Checkbox` and `RadioGroup` outline an unselected control with
 `--muted-foreground`, which keeps at least 3:1 against `--background` and
 `--card` in both themes (WCAG 1.4.11). `--input` stays reserved for text fields.
@@ -742,6 +745,23 @@ story includes a text field for trying native copy/paste.
 `FilePublicPreviewRender`. Public Excel previews can use their authorized blob URL.
 The application supplies a share-specific converter for legacy XLS; it must
 validate the share independently of any private workspace session.
+
+The viewer speaks Spanish by default. In source candidate `1.4.1`, mount one
+`SpreadsheetLabelsProvider` with the texts in the active language. It reaches every
+Excel viewer below it, also the ones that `FileOfficeViewer`, `FileSimplePreviewRender`,
+`FileUrlPreviewRender` and `FilePublicPreviewRender` open on their own. The `labels`
+prop of a single `FileXlsxPreviewViewer` wins over the provider:
+
+```tsx
+import { SpreadsheetLabelsProvider } from "arxatec-ui/file-view/core";
+
+<SpreadsheetLabelsProvider labels={labels}>
+  <App />
+</SpreadsheetLabelsProvider>;
+```
+
+`copyLimit` and `copyBlocked` explain why a copy failed. Without them the viewer
+shows `copyError`.
 
 Loading, retry, zoom, sheet selection and original download are shared between
 sources. Closing or changing the source aborts requests and terminates the worker.

@@ -78,8 +78,10 @@ removing the setup exception silently restores the default worker in consumers.
 
 Every publishable change bumps `package.json#version` in the same commit. Keep the
 existing exports and default behavior compatible. On 2026-12-20, `npm view arxatec-ui version`
-reported **1.4.0**. Source candidate **1.4.1** adds the shared `PageErrorState` and
-`CloseLabelProvider`, which names the close button of `Dialog` and `Sheet`.
+reported **1.4.0**. Source candidate **1.4.1** adds the shared `PageErrorState`,
+`CloseLabelProvider`, which names the close button of `Dialog` and `Sheet`,
+`SpreadsheetLabelsProvider`, which translates every read-only Excel viewer, and
+`labels` for `ImageCropDialog`.
 Published **1.4.0** adds Lucide Animated icons for file tools and assistant navigation.
 Published **1.3.0** adds animated icons for
 navigation, tab groups and tab controls. The **1.2.0** release includes
