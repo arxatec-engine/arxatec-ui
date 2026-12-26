@@ -16,6 +16,10 @@ export * from "./components/card";
 export * from "./components/carousel";
 export * from "./components/chart";
 export * from "./components/checkbox";
+export {
+  CloseLabelProvider,
+  type CloseLabelProviderProps,
+} from "./components/close_label";
 export * from "./components/collapsible";
 export * from "./components/color_picker";
 export * from "./components/command";

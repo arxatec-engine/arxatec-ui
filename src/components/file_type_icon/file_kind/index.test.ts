@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { getFileKindStyle, FILE_KIND_STYLES } from "./index";
+import {
+  FILE_KIND_STYLES,
+  getFileKindStyle,
+  getFileTypeLabel,
+} from "./index";
 
 const COLOR_TOKENS = /^text-([a-z]+-\d+) dark:text-([a-z]+-\d+)$/;
 
@@ -38,4 +42,12 @@ describe("file kind styles", () => {
       FILE_KIND_STYLES.unknown,
     );
   });
+
+  it.each(["audio/mp4", "audio/x-m4a"])(
+    "should show a %s recording without an extension as M4A audio",
+    (mime) => {
+      expect(getFileKindStyle(mime)).toBe(FILE_KIND_STYLES.audio);
+      expect(getFileTypeLabel(mime, "Audiencia de conciliación")).toBe("M4A");
+    },
+  );
 });

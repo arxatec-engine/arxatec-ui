@@ -37,6 +37,8 @@ const MIME_EXTENSIONS: Readonly<Record<string, string>> = {
   "video/webm": "webm",
   "video/quicktime": "mov",
   "audio/mpeg": "mp3",
+  "audio/mp4": "m4a",
+  "audio/x-m4a": "m4a",
   "audio/wav": "wav",
   "audio/ogg": "ogg",
 };

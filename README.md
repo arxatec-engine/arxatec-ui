@@ -131,6 +131,23 @@ with `rounded-md` corners and a border on all sides. This applies to
 `side="right" | "left" | "top" | "bottom"`;
 full-width content also keeps the outer spacing on small screens.
 
+`Dialog` and `Sheet` draw their own close button. Source candidate `1.4.1` reads
+its accessible name from `CloseLabelProvider`; without a provider it stays
+"Close". Mount one provider at the application root, with the text in the active
+language. It covers every overlay opened below it, portals included:
+
+```tsx
+import { CloseLabelProvider } from "arxatec-ui";
+
+<CloseLabelProvider label={t("actions.close")}>
+  <App />
+</CloseLabelProvider>;
+```
+
+`Checkbox` and `RadioGroup` outline an unselected control with
+`--muted-foreground`, which keeps at least 3:1 against `--background` and
+`--card` in both themes (WCAG 1.4.11). `--input` stays reserved for text fields.
+
 `Logo` in source candidate `0.1.74` accepts
 `variant="arxatec" | "academy" | "management" | "design"`. The `design` variant
 is pending publication; the npm registry reports `0.1.72`, reverified on

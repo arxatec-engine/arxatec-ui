@@ -170,6 +170,7 @@ const MIME_TO_KIND: Record<string, FileKind> = {
 
   "audio/mpeg": "audio",
   "audio/mp3": "audio",
+  "audio/mp4": "audio",
   "audio/wav": "audio",
   "audio/ogg": "audio",
   "audio/webm": "audio",
