@@ -19,6 +19,7 @@ interface Props<T extends FieldValues> {
   optional?: boolean;
   disabled?: boolean;
   size?: "default" | "sm";
+  autoComplete?: string;
 }
 
 export const FormInput = <T extends FieldValues,>({
@@ -32,8 +33,10 @@ export const FormInput = <T extends FieldValues,>({
   optional = false,
   disabled = false,
   size = "default",
+  autoComplete,
 }: Props<T>) => {
   const error = errors[name];
+  const errorId = `${name}-error`;
 
   return (
     <div>
@@ -52,6 +55,9 @@ export const FormInput = <T extends FieldValues,>({
         id={name}
         type={type}
         placeholder={placeholder}
+        autoComplete={autoComplete}
+        aria-invalid={!!error}
+        aria-describedby={error ? errorId : undefined}
         {...register(name)}
         disabled={disabled}
         className={cn(error && "border-destructive/10 border", className)}
@@ -59,6 +65,7 @@ export const FormInput = <T extends FieldValues,>({
       />
       {error && (
         <p
+          id={errorId}
           className="text-sm text-destructive mt-2"
           data-testid={`${name}-error`}
         >
