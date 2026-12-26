@@ -20,6 +20,8 @@ interface Props<T extends FieldValues> {
   disabled?: boolean;
   size?: "default" | "sm";
   autoComplete?: string;
+  showPasswordLabel?: string;
+  hidePasswordLabel?: string;
 }
 
 export const FormInput = <T extends FieldValues,>({
@@ -34,6 +36,8 @@ export const FormInput = <T extends FieldValues,>({
   disabled = false,
   size = "default",
   autoComplete,
+  showPasswordLabel,
+  hidePasswordLabel,
 }: Props<T>) => {
   const error = errors[name];
   const errorId = `${name}-error`;
@@ -56,6 +60,8 @@ export const FormInput = <T extends FieldValues,>({
         type={type}
         placeholder={placeholder}
         autoComplete={autoComplete}
+        showPasswordLabel={showPasswordLabel}
+        hidePasswordLabel={hidePasswordLabel}
         aria-invalid={!!error}
         aria-describedby={error ? errorId : undefined}
         {...register(name)}

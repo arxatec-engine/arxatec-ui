@@ -186,7 +186,7 @@ viewport. `EmojiPickerContent` brings one, and `contentAsChild` lets both share 
 `AvatarInput` passes `labels.crop` to it. Both keep their Spanish texts without them.
 
 `Input` names the button that shows a password. The texts are in Spanish by default, and
-`showPasswordLabel` and `hidePasswordLabel` change them. `FormInput` does not pass them yet.
+`showPasswordLabel` and `hidePasswordLabel` change them, in `Input` and in `FormInput`.
 
 `Checkbox` and `RadioGroup` outline an unselected control with
 `--muted-foreground`, which keeps at least 3:1 against `--background` and
@@ -1058,7 +1058,9 @@ requested faces at runtime. Consumers share `react-hook-form`, `@tiptap/core` an
 files). It differs from the original in its width (94 instead of 100), its word
 space (221 units instead of 188) and the space at each side of the middle dot
 (37 units instead of none). Repeat those changes when updating it. Only Latin
-characters are included; other alphabets use the system typeface.
+characters are included; other alphabets use the system typeface. Its bullet is a
+small square and browsers hide passwords with it, so `base.css` gives a password
+field with content the round one of Verdana.
 
 The interface only uses weights 400 and 500 (`font-normal` and `font-medium`). The
 files go up to 700 for the bold text of documents: what a person formats in

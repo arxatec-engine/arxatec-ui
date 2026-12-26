@@ -8,6 +8,12 @@
   body {
     @apply bg-background text-foreground text-base;
   }
+  /* Browsers hide a password with the bullet of the field's typeface, and the
+     one in Instrument Sans is a small square. The one in Verdana is round and
+     has the same size in every browser. The placeholder keeps its typeface. */
+  input[type="password"]:not(:placeholder-shown) {
+    font-family: Verdana, system-ui, sans-serif;
+  }
 }
 
 /* EmojiPicker overrides */

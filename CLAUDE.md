@@ -90,6 +90,7 @@ Lawyer Platform needs no patch for this version. `viewportAsChild` requires
 `@radix-ui/react-scroll-area` 1.3.0 or later: before that version `asChild` on the
 viewport did not reach the consumer's element. It also includes the accessible password
 button of `Input` and the error of `FormInput`, prepared as **1.2.1** in `ui/1.2.1-a11y`.
+That version is not published: its consumer, Client Platform, moves to **1.4.1** too.
 Published **1.4.0** adds Lucide Animated icons for file tools and assistant navigation.
 Published **1.3.0** adds animated icons for
 navigation, tab groups and tab controls. The **1.2.0** release includes
@@ -181,7 +182,8 @@ not reach the production consumer. State exactly which publication steps ran in
 Reverified on 2026-12-26: Lawyer Platform's working tree declares and locks
 registry **1.4.0**, with a local patch that carries compiled pieces of **1.4.1**. The
 candidate source incorporates that whole patch. Remove it together with the consumer
-update to **1.4.1**. Candidate tarballs are validated in isolated copies; the
+update to **1.4.1**. Client Platform installs a local **1.2.1** tarball until it moves
+to the registry **1.4.1**. Candidate tarballs are validated in isolated copies; the
 weekly delivery entries identify each validation baseline. A tarball fixture
 does not update a registry consumer.
 Earlier local migration links are historical.
