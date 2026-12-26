@@ -77,13 +77,18 @@ removing the setup exception silently restores the default worker in consumers.
 ## Version and publication
 
 Every publishable change bumps `package.json#version` in the same commit. Keep the
-existing exports and default behavior compatible. On 2026-12-20, `npm view arxatec-ui version`
+existing exports and default behavior compatible. On 2026-12-26, `npm view arxatec-ui version`
 reported **1.4.0**. Source candidate **1.4.1** adds the shared `PageErrorState`,
 `CloseLabelProvider`, which names the close button of `Dialog` and `Sheet`,
 `SpreadsheetLabelsProvider`, which translates every read-only Excel viewer, and
 `labels` for `ImageCropDialog`. It also draws `ArxatecSans` with Instrument Sans:
 `dist/fonts` no longer contains the `BlinkMacSystemFont-*.woff2` files. Components
 and `.prose` only use weights 400 and 500; bold is left to the content of documents.
+`OverlayContainerContext` keeps `Dialog` and `Sheet` inside one pane, `ScrollArea`
+accepts `viewportAsChild` and `EmojiPickerContent` accepts `contentAsChild`. With them
+Lawyer Platform needs no patch for this version. `viewportAsChild` requires
+`@radix-ui/react-scroll-area` 1.3.0 or later: before that version `asChild` on the
+viewport did not reach the consumer's element.
 Published **1.4.0** adds Lucide Animated icons for file tools and assistant navigation.
 Published **1.3.0** adds animated icons for
 navigation, tab groups and tab controls. The **1.2.0** release includes
@@ -172,12 +177,10 @@ Use an isolated temporary tarball checkout to validate a consumer before publica
 not reach the production consumer. State exactly which publication steps ran in
 `docs/shipped/YYYY_Wnn.md`.
 
-Reverified on 2026-12-04: Lawyer Platform's working tree declares and locks
-registry **1.1.0**, with its existing local template/scroll patch. The candidate
-source incorporates that patch, including custom download errors. New Platform
-spreadsheet collaboration source needs UI **1.2.0**; validate it in the isolated
-candidate, then publish UI and update the real registry dependency before shipping
-Platform. Remove the superseded patch together with that consumer update. Candidate tarballs are validated in isolated copies; the
+Reverified on 2026-12-26: Lawyer Platform's working tree declares and locks
+registry **1.4.0**, with a local patch that carries compiled pieces of **1.4.1**. The
+candidate source incorporates that whole patch. Remove it together with the consumer
+update to **1.4.1**. Candidate tarballs are validated in isolated copies; the
 weekly delivery entries identify each validation baseline. A tarball fixture
 does not update a registry consumer.
 Earlier local migration links are historical.

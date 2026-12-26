@@ -4,6 +4,9 @@ import { XIcon } from "lucide-react";
 
 import { cn } from "@/utilities/index";
 import { CloseLabelContext } from "../close_label/context";
+import { ScopedBackdrop } from "../overlay_container/components";
+import { OverlayContainerContext } from "../overlay_container/context";
+import { useScopedOverlay } from "../overlay_container/hooks";
 
 function isSonnerInteraction(target: EventTarget | null) {
   return (
@@ -12,8 +15,19 @@ function isSonnerInteraction(target: EventTarget | null) {
   );
 }
 
-function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />;
+function Sheet({
+  modal,
+  ...props
+}: React.ComponentProps<typeof SheetPrimitive.Root>) {
+  const container = React.useContext(OverlayContainerContext);
+
+  return (
+    <SheetPrimitive.Root
+      data-slot="sheet"
+      modal={container ? false : modal}
+      {...props}
+    />
+  );
 }
 
 function SheetTrigger({
@@ -67,10 +81,19 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left";
 }) {
   const closeLabel = React.useContext(CloseLabelContext);
+  const scope = useScopedOverlay({
+    ...props,
+    onPointerDownOutside,
+    onInteractOutside,
+  });
 
   return (
-    <SheetPortal>
-      <SheetOverlay />
+    <SheetPortal container={scope?.container}>
+      {scope ? (
+        <ScopedBackdrop data-slot="sheet-overlay" {...scope.backdrop} />
+      ) : (
+        <SheetOverlay />
+      )}
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(
@@ -102,6 +125,7 @@ function SheetContent({
           onInteractOutside?.(e);
         }}
         {...props}
+        {...scope?.content}
       >
         {children}
         <SheetPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-[13px] right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none z-50">

@@ -46,6 +46,7 @@ export * from "./components/location_input";
 export * from "./components/logo";
 export * from "./components/map_picker";
 export * from "./components/map_view";
+export { OverlayContainerContext } from "./components/overlay_container";
 export * from "./components/pagination";
 export * from "./components/pagination_controller";
 export * from "./components/popover";

@@ -48,3 +48,18 @@ export const Default: Story = {
     </ScrollArea>
   ),
 };
+
+export const VisorPropio: Story = {
+  args: { itemCount: 24, viewportAsChild: true },
+  render: ({ itemCount = 24, ...args }) => (
+    <ScrollArea className="h-full" {...args}>
+      <ul className="bg-muted">
+        {Array.from({ length: itemCount }, (_, i) => (
+          <li key={i} className="px-4 py-1 text-sm">
+            Elemento de lista {i + 1}
+          </li>
+        ))}
+      </ul>
+    </ScrollArea>
+  ),
+};

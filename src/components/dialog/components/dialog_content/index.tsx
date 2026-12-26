@@ -4,6 +4,8 @@ import { XIcon } from "lucide-react";
 import { cn } from "@/utilities/index";
 
 import { CloseLabelContext } from "../../../close_label/context";
+import { ScopedBackdrop } from "../../../overlay_container/components";
+import { useScopedOverlay } from "../../../overlay_container/hooks";
 import { DialogOverlay } from "../dialog_overlay";
 import { DialogPortal } from "../dialog_portal";
 
@@ -17,10 +19,15 @@ const DialogContent = ({
   showCloseButton?: boolean;
 }) => {
   const closeLabel = React.useContext(CloseLabelContext);
+  const scope = useScopedOverlay(props);
 
   return (
-    <DialogPortal data-slot="dialog-portal">
-      <DialogOverlay />
+    <DialogPortal data-slot="dialog-portal" container={scope?.container}>
+      {scope ? (
+        <ScopedBackdrop data-slot="dialog-overlay" {...scope.backdrop} />
+      ) : (
+        <DialogOverlay />
+      )}
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
@@ -32,6 +39,7 @@ const DialogContent = ({
           onContextMenu?.(e);
         }}
         {...props}
+        {...scope?.content}
       >
         {children}
         {showCloseButton && (

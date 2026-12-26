@@ -8,12 +8,22 @@ function ScrollArea({
   children,
   viewportRef,
   horizontal = false,
+  viewportAsChild = false,
   ...props
 }: React.ComponentProps<typeof ScrollAreaPrimitive.Root> & {
   viewportRef?: React.Ref<HTMLDivElement>;
   horizontal?: boolean;
+  /** Scrolls the only child itself instead of an element around it. */
+  viewportAsChild?: boolean;
 }) {
   const sentinelRef = React.useRef<HTMLDivElement>(null);
+  const sentinel = (
+    <div ref={sentinelRef} aria-hidden style={{ display: "none" }} />
+  );
+  const ownViewport =
+    viewportAsChild && React.isValidElement<React.PropsWithChildren>(children)
+      ? children
+      : null;
 
   React.useImperativeHandle<HTMLDivElement | null, HTMLDivElement | null>(
     viewportRef,
@@ -33,9 +43,21 @@ function ScrollArea({
       <ScrollAreaPrimitive.Viewport
         data-slot="scroll-area-viewport"
         className="focus-visible:ring-ring/50 size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:outline-1"
+        asChild={ownViewport !== null}
       >
-        <div ref={sentinelRef} aria-hidden style={{ display: "none" }} />
-        {children}
+        {ownViewport ? (
+          React.cloneElement(
+            ownViewport,
+            undefined,
+            sentinel,
+            ownViewport.props.children,
+          )
+        ) : (
+          <>
+            {sentinel}
+            {children}
+          </>
+        )}
       </ScrollAreaPrimitive.Viewport>
       <ScrollBar />
       {horizontal && <ScrollBar orientation="horizontal" />}

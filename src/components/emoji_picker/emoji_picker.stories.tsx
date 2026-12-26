@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { classNameControl } from "@/utilities/storybook";
+import { ScrollArea } from "../scroll_area";
 import {
   EmojiPicker,
   EmojiPickerContent,
@@ -42,6 +43,19 @@ export const Default: Story = {
     <EmojiPicker className={`${alto} ${ancho} ${className}`}>
       <EmojiPickerSearch placeholder={placeholder} />
       <EmojiPickerContent />
+      <EmojiPickerFooter />
+    </EmojiPicker>
+  ),
+};
+
+export const ConScrollArea: Story = {
+  args: Default.args,
+  render: ({ placeholder, alto, ancho, className }) => (
+    <EmojiPicker className={`${alto} ${ancho} ${className}`}>
+      <EmojiPickerSearch placeholder={placeholder} />
+      <ScrollArea type="auto" viewportAsChild className="min-h-0 flex-1">
+        <EmojiPickerContent contentAsChild />
+      </ScrollArea>
       <EmojiPickerFooter />
     </EmojiPicker>
   ),

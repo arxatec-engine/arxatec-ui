@@ -144,6 +144,44 @@ import { CloseLabelProvider } from "arxatec-ui";
 </CloseLabelProvider>;
 ```
 
+Both cover the whole window. In source candidate `1.4.1`, `OverlayContainerContext`
+keeps them inside one area, such as a tab or a split pane, and the rest of the
+application stays usable:
+
+```tsx
+import { OverlayContainerContext } from "arxatec-ui";
+
+const [container, setContainer] = useState<HTMLElement | null>(null);
+
+<section className="relative">
+  {container && (
+    <OverlayContainerContext.Provider value={container}>
+      <Page />
+    </OverlayContainerContext.Provider>
+  )}
+  <div
+    ref={setContainer}
+    data-overlay-focus={isPaneFocused}
+    className="pointer-events-none absolute inset-0 overflow-clip [contain:layout_paint] *:pointer-events-auto"
+  />
+</section>;
+```
+
+These overlays are not modal. Only their backdrop, their buttons and Escape close
+them. `data-overlay-focus` tells which container is in use: Escape goes to the last
+overlay of the one marked `"true"`, and overlays that open or close in one marked
+`"false"` do not move the focus. `[data-scoped-overlay]` selects the backdrop.
+
+`ScrollArea` draws the element that scrolls. With `viewportAsChild` it uses its only
+child instead, for content that listens to its own scroll or already brings a
+viewport. `EmojiPickerContent` brings one, and `contentAsChild` lets both share it:
+
+```tsx
+<ScrollArea viewportAsChild>
+  <EmojiPickerContent contentAsChild />
+</ScrollArea>
+```
+
 `ImageCropDialog` accepts `labels` for its title, description and buttons, and
 `AvatarInput` passes `labels.crop` to it. Both keep their Spanish texts without them.
 
