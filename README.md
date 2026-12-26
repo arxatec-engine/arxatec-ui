@@ -185,6 +185,9 @@ viewport. `EmojiPickerContent` brings one, and `contentAsChild` lets both share 
 `ImageCropDialog` accepts `labels` for its title, description and buttons, and
 `AvatarInput` passes `labels.crop` to it. Both keep their Spanish texts without them.
 
+`Input` names the button that shows a password. The texts are in Spanish by default, and
+`showPasswordLabel` and `hidePasswordLabel` change them. `FormInput` does not pass them yet.
+
 `Checkbox` and `RadioGroup` outline an unselected control with
 `--muted-foreground`, which keeps at least 3:1 against `--background` and
 `--card` in both themes (WCAG 1.4.11). `--input` stays reserved for text fields.

@@ -88,7 +88,8 @@ and `.prose` only use weights 400 and 500; bold is left to the content of docume
 accepts `viewportAsChild` and `EmojiPickerContent` accepts `contentAsChild`. With them
 Lawyer Platform needs no patch for this version. `viewportAsChild` requires
 `@radix-ui/react-scroll-area` 1.3.0 or later: before that version `asChild` on the
-viewport did not reach the consumer's element.
+viewport did not reach the consumer's element. It also includes the accessible password
+button of `Input` and the error of `FormInput`, prepared as **1.2.1** in `ui/1.2.1-a11y`.
 Published **1.4.0** adds Lucide Animated icons for file tools and assistant navigation.
 Published **1.3.0** adds animated icons for
 navigation, tab groups and tab controls. The **1.2.0** release includes
