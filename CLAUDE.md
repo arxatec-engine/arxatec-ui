@@ -81,7 +81,9 @@ existing exports and default behavior compatible. On 2026-12-20, `npm view arxat
 reported **1.4.0**. Source candidate **1.4.1** adds the shared `PageErrorState`,
 `CloseLabelProvider`, which names the close button of `Dialog` and `Sheet`,
 `SpreadsheetLabelsProvider`, which translates every read-only Excel viewer, and
-`labels` for `ImageCropDialog`.
+`labels` for `ImageCropDialog`. It also draws `ArxatecSans` with Instrument Sans:
+`dist/fonts` no longer contains the `BlinkMacSystemFont-*.woff2` files. Components
+and `.prose` only use weights 400 and 500; bold is left to the content of documents.
 Published **1.4.0** adds Lucide Animated icons for file tools and assistant navigation.
 Published **1.3.0** adds animated icons for
 navigation, tab groups and tab controls. The **1.2.0** release includes

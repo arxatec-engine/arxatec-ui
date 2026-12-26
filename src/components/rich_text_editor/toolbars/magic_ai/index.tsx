@@ -35,7 +35,7 @@ const MagicAiToolbar = React.forwardRef<HTMLButtonElement, MagicAiToolbarProps>(
         </TooltipTrigger>
         <TooltipContent>
           <div className="flex flex-col gap-1">
-            <span className="font-bold">Magic AI</span>
+            <span className="font-medium">Magic AI</span>
             <span className="text-xs text-muted-foreground">
               Pregúntale a la IA que edite esta selección
             </span>

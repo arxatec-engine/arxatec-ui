@@ -1,7 +1,7 @@
 export const HEADING_MENU_OPTIONS = [
   { value: "paragraph", label: "Párrafo", className: "font-normal" },
-  { value: "1", label: "Título 1", className: "font-semibold" },
-  { value: "2", label: "Título 2", className: "font-semibold" },
+  { value: "1", label: "Título 1", className: "font-medium" },
+  { value: "2", label: "Título 2", className: "font-medium" },
   { value: "3", label: "Título 3", className: "font-medium" },
   { value: "4", label: "Título 4", className: "font-medium" },
 ] as const;

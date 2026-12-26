@@ -186,7 +186,7 @@ export const AnnotationsSidePanel = ({
                 <div className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-card p-1">
                   <h3
                     id={`ann-page-${page}`}
-                    className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
+                    className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground"
                   >
                     Página {page}
                   </h3>

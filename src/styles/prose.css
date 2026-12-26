@@ -26,6 +26,18 @@
   text-decoration: underline;
 }
 
+/*
+ * The interface only uses weights 400 and 500. Bold typed in a document stays bold.
+ * It is a utility so that `prose-strong:font-normal` and the like still win.
+ */
+@utility prose {
+  & :where(h1, h2, h3, h4, dt, strong, b, :not(pre) > code):not(
+      :where([class~="not-prose"] *, .ProseMirror :is(strong, b))
+    ) {
+    font-weight: 500;
+  }
+}
+
 .prose [style*="text-align: center"],
 .prose .text-center {
   text-align: center !important;
@@ -79,7 +91,7 @@
 
 .prose th {
   background-color: color-mix(in srgb, var(--color-muted), transparent 50%);
-  font-weight: bold;
+  font-weight: 500;
   text-align: left;
 }
 

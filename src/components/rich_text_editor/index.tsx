@@ -202,7 +202,7 @@ export const RichTextEditor = forwardRef<
                     {(onExportPdf || onExportWord) && (
                       <>
                         <div className="h-px bg-muted my-1" />
-                        <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
+                        <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
                           Guardar como
                         </div>
                         {onExportPdf && (
@@ -293,7 +293,7 @@ export const RichTextEditor = forwardRef<
                 "[&_.ProseMirror_.tableWrapper]:my-3! [&_.ProseMirror_.tableWrapper]:max-w-full",
                 "[&_.ProseMirror_table]:w-full! [&_.ProseMirror_table]:my-0! [&_.ProseMirror_table]:border-collapse!",
                 "[&_.ProseMirror_table]:text-[0.8rem]! [&_.ProseMirror_table]:rounded-lg! [&_.ProseMirror_table]:border! [&_.ProseMirror_table]:border-border! [&_.ProseMirror_table]:overflow-hidden!",
-                "[&_.ProseMirror_th]:border-b! [&_.ProseMirror_th]:border-border! [&_.ProseMirror_th]:bg-muted/70! [&_.ProseMirror_th]:px-2.5! [&_.ProseMirror_th]:py-1.5! [&_.ProseMirror_th]:text-left! [&_.ProseMirror_th]:text-[0.7rem]! [&_.ProseMirror_th]:font-semibold! [&_.ProseMirror_th]:uppercase! [&_.ProseMirror_th]:tracking-wide! [&_.ProseMirror_th]:text-muted-foreground!",
+                "[&_.ProseMirror_th]:border-b! [&_.ProseMirror_th]:border-border! [&_.ProseMirror_th]:bg-muted/70! [&_.ProseMirror_th]:px-2.5! [&_.ProseMirror_th]:py-1.5! [&_.ProseMirror_th]:text-left! [&_.ProseMirror_th]:text-[0.7rem]! [&_.ProseMirror_th]:font-medium! [&_.ProseMirror_th]:uppercase! [&_.ProseMirror_th]:tracking-wide! [&_.ProseMirror_th]:text-muted-foreground!",
                 "[&_.ProseMirror_td]:border-border! [&_.ProseMirror_td]:border-r! [&_.ProseMirror_td]:border-b! [&_.ProseMirror_td]:px-2.5! [&_.ProseMirror_td]:py-1.5! [&_.ProseMirror_td]:align-top! [&_.ProseMirror_td]:text-[0.8rem]! [&_.ProseMirror_td]:leading-snug!",
                 "[&_.ProseMirror_th:last-child]:border-r-0! [&_.ProseMirror_td:last-child]:border-r-0!",
                 "[&_.ProseMirror_tr:last-child_td]:border-b-0!",

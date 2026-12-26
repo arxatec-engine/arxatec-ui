@@ -12,7 +12,7 @@ function HighlightedText({ text, query }: { text: string; query?: string }) {
   return (
     <>
       {text.slice(0, index)}
-      <mark className="bg-transparent font-semibold not-italic text-foreground">
+      <mark className="bg-transparent font-medium not-italic text-foreground">
         {text.slice(index, index + query.length)}
       </mark>
       {text.slice(index + query.length)}

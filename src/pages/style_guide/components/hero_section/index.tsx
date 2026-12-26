@@ -36,13 +36,12 @@ export const HeroSection = () => (
           <p className="text-right text-sm leading-relaxed text-muted-foreground">
             Arxatec Sans
             <br />
-            BlinkMacSystemFont
+            Instrument Sans
           </p>
         </div>
         <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t pt-3 text-sm px-3">
           <span className="font-normal">Regular</span>
           <span className="font-medium">Medium</span>
-          <span className="font-semibold">Semibold</span>
         </div>
         <p className="mt-1 px-3 pb-3 text-sm leading-relaxed text-muted-foreground">
           Una sola familia. Los tamaños y los pesos crean la jerarquía sin

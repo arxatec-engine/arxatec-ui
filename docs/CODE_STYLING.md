@@ -10,7 +10,7 @@ Dos series de numeración:
   lo mismo en los dos repos**, así que una revisión puede citarlas sin ambigüedad. Verás
   huecos (`R29`–`R43`, `R47`, `R49`, `R50`): son las reglas de aplicación que aquí no
   aplican, y están listadas al final en _Qué no está aquí_.
-- **`L1`–`L13`** — propias de este repo. No existen en la platform.
+- **`L1`–`L14`** — propias de este repo. No existen en la platform.
 
 Las reglas describen el objetivo, no un ritual. Cuando una regla y la legibilidad del
 código entren en conflicto, gana la legibilidad — pero hay que justificarlo en el PR.
@@ -306,6 +306,16 @@ Ya es la convención de facto — 786 usos de tokens semánticos contra 7 de pal
 Y esos 7 incluyen la prueba de por qué importa: `text-gray-11` aparece 3 veces en
 `rich_text_editor` y **no existe en la escala de Tailwind**, así que no pinta nada. Un
 token inválido falla en silencio; el build no dice ni una palabra.
+
+### L14 — Dos pesos: `font-normal` y `font-medium`
+
+La interfaz solo usa 400 y 500, también en títulos, etiquetas y tooltips. Nada de
+`font-light`, `font-semibold` ni `font-bold`, ni sus valores en CSS. El navegador dibuja
+`<strong>`, `<b>` y `<th>` en negrita: llevan `font-medium` o `font-normal`.
+
+La excepción es el contenido de un documento. Lo que una persona marca en negrita en
+`RichTextEditor` y lo que trae un Word, una presentación o un Excel conserva su peso. Una
+descripción no es un documento: en `DescriptionMarkdownEditor` la negrita es 500.
 
 ---
 
@@ -635,6 +645,7 @@ Antes de abrir un PR:
 - [ ] Nomenclatura según R22–R28; sin `React.FC` en los archivos tocados (R45).
 - [ ] El `.tsx` solo declara el componente flecha y su interfaz de props (L13).
 - [ ] Solo tokens semánticos, ninguna clase de la paleta cruda (L9).
+- [ ] Solo `font-normal` y `font-medium`, salvo el contenido de un documento (L14).
 - [ ] Variantes con `cva`, no booleanas sueltas (L2).
 - [ ] `className` aceptado y mergeado con `cn` (L3).
 - [ ] `data-slot` en las partes targeteables (L4) y `asChild` si renderiza un interactivo (L5).

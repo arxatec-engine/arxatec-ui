@@ -83,7 +83,7 @@ export const AiCommandModal = ({
           >
             <div className="flex items-center gap-2 px-3 py-2 border-b bg-muted/30">
               <Sparkles className="w-4 h-4 text-foreground animate-pulse" />
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Magic AI
               </span>
               <button

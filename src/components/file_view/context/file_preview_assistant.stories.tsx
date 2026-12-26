@@ -9,7 +9,9 @@ function AssistantStatus() {
     <div className="flex flex-col gap-3 rounded-md border border-border p-4 text-sm">
       <p>
         Estado del asistente:{" "}
-        <strong>{assistant === null ? "null" : String(assistant)}</strong>
+        <strong className="font-medium">
+          {assistant === null ? "null" : String(assistant)}
+        </strong>
       </p>
       <div className="flex gap-2">
         <button

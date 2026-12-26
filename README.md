@@ -1005,12 +1005,25 @@ The worker URL can use web/PWA origin or Electron `app://arxatec`. Build consume
 with the package's worker setup marked as a side effect. PDF and image viewers
 forward `onLoadingChange` until their content is ready.
 
-Import `arxatec-ui/styles.css` once. Font faces retain ArxatecSans,
-Cormorant Garamond (300–700, normal/italic) and JetBrains Mono (100–800,
-normal/italic), with local licensed assets and `font-display: swap`. They download
-only when matching content uses them; omit fonts from PWA precache and cache
+Import `arxatec-ui/styles.css` once. Font faces retain ArxatecSans (400–700,
+normal/italic), Cormorant Garamond (300–700, normal/italic) and JetBrains Mono
+(100–800, normal/italic), with local licensed assets and `font-display: swap`. They
+download only when matching content uses them; omit fonts from PWA precache and cache
 requested faces at runtime. Consumers share `react-hook-form`, `@tiptap/core` and
 `@tiptap/react` as peers alongside React and React Query.
+
+`ArxatecSans` is [Instrument Sans](https://github.com/Instrument/instrument-sans)
+1.000, under the SIL Open Font License (`instrumentsans-OFL.txt`, next to the
+files). It differs from the original in its width (94 instead of 100), its word
+space (221 units instead of 188) and the space at each side of the middle dot
+(37 units instead of none). Repeat those changes when updating it. Only Latin
+characters are included; other alphabets use the system typeface.
+
+The interface only uses weights 400 and 500 (`font-normal` and `font-medium`). The
+files go up to 700 for the bold text of documents: what a person formats in
+`RichTextEditor`, and what Word, PowerPoint and Excel files contain. Bold in
+`DescriptionMarkdownEditor` is 500. In `.prose` it is 500 too, and `prose-strong:*`
+or `prose-headings:*` on the element can change it.
 
 Publication requires a clean-main publish. The platform applies
 a seven-day minimum release age to external dependencies and explicitly exempts

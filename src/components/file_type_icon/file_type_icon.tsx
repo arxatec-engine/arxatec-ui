@@ -46,7 +46,7 @@ export const FileTypeIcon = ({
         textAnchor="middle"
         fill="#fff"
         fontSize={LABEL_FONT_SIZE[label.length] ?? 5.2}
-        fontWeight="700"
+        fontWeight="500"
         letterSpacing="-0.15"
         fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
       >

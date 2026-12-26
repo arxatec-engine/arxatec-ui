@@ -87,7 +87,7 @@
 .ProseMirror h3,
 .ProseMirror h4 {
   font-family: var(--editor-font-sans);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: -0.025em;
   color: var(--editor-text-default);
   scroll-margin-top: var(--editor-spacing-16);
@@ -276,7 +276,7 @@
   justify-content: center;
   cursor: pointer;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1;
   opacity: 0;
   transform: translateY(-50%);
@@ -330,7 +330,7 @@
   padding: 6px 8px 4px;
   color: var(--editor-text-gray);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .table-cell-menu-list {
@@ -348,7 +348,7 @@
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .table-side-controls-add-column {

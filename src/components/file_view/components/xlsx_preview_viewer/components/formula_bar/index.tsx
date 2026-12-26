@@ -169,7 +169,7 @@ export const SpreadsheetFormulaBar = ({
           role={circular ? "alert" : "status"}
           aria-live="polite"
         >
-          <strong>
+          <strong className="font-medium">
             {labels?.formulaResult ?? "Result cell"}:{" "}
             {form.sheet !== sheet.name ? `${form.sheet}!` : ""}
             {columnLabel(form.column)}

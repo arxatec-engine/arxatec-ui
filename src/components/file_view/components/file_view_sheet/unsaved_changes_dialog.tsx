@@ -23,8 +23,9 @@ export const FileViewUnsavedChangesDialog = ({
   title = "Cambios sin guardar",
   description = (
     <>
-      Tienes cambios en la pestaña <strong>Editar</strong>. Si sales ahora, los
-      cambios se perderán.
+      Tienes cambios en la pestaña{" "}
+      <strong className="font-medium">Editar</strong>. Si sales ahora, los cambios
+      se perderán.
     </>
   ),
 }: FileViewUnsavedChangesDialogProps) => (
