@@ -452,6 +452,9 @@ empty states have consumers in Documents and Cases.
 - ExplorerFilters, ExplorerFilterSelect, ExplorerSelectionBar, ExplorerViewModeToggle and ExplorerItemsLoading live in [file_explorer](./src/components/file_explorer/index.ts).
 - ConfirmationDialog and NameInputDialog are controlled general dialogs. Consumers own validation and persistence.
 - PanelStatus, InlineErrorMessage and ExplorerSection provide small presentation primitives.
+- `PageErrorState` fills the available space in a vertical flex container with a
+  heading, description, optional icon, diagnostic code and action. It inherits
+  the application's font and uses the theme's text sizes.
 - FileViewLoadingState, ViewerFloatingBar, FileDocumentExportDialog and useFileViewLoadingChange are main-package exports independent of viewer engines.
 
 `ExplorerViewModeToggle` receives its value and callback; the consumer owns

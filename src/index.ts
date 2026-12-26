@@ -86,6 +86,7 @@ export * from "./components/folder_icon";
 export * from "./components/file_explorer";
 export * from "./components/file_thumbnail";
 export * from "./components/panel_status";
+export { PageErrorState, type PageErrorStateProps } from "./components/page_error_state";
 export * from "./components/explorer_section";
 export * from "./components/inline_error_message";
 export * from "./components/file_view/components/loading_state";
