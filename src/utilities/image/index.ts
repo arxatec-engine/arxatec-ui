@@ -55,6 +55,8 @@ export function getCroppedImg(
   canvas.width = crop.width;
   canvas.height = crop.height;
 
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, crop.width, crop.height);
   ctx.drawImage(
     image,
     crop.x * scaleX,
